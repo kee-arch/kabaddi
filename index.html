@@ -149,7 +149,7 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
   <div class="fg">
     <div class="fl"><label>試合日</label><input type="date" id="matchDate"></div>
     <div class="fl"><label>大会・イベント名</label><input type="text" id="eventName" placeholder="例：全日本選手権"></div>
-    <div class="fl"><label>自チーム名</label><input type="text" id="teamName" placeholder="例：ジャガーノート"></div>
+    <div class="fl"><label>自チーム名</label><input type="text" id="teamName" value="ジャガーノート" placeholder="例：ジャガーノート"></div>
     <div class="fl"><label>相手チーム名</label><input type="text" id="oppName" placeholder="例：バビロン"></div>
     <div class="fl"><label>スコア（自）自動</label><input type="text" id="scoreUs" readonly placeholder="—"></div>
     <div class="fl"><label>スコア（相手）</label><input type="number" id="scoreOpp" placeholder="0" min="0" oninput="recalcAll()"></div>
@@ -167,6 +167,8 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
     <div class="ov-card"><div class="ov-val" id="ovDefSucc">—</div><div class="ov-lbl">総守備成功数</div></div>
     <div class="ov-card"><div class="ov-val" id="ovAtkRate">—</div><div class="ov-unit">%</div><div class="ov-lbl">攻撃成功率</div></div>
     <div class="ov-card"><div class="ov-val" id="ovDefRate">—</div><div class="ov-unit">%</div><div class="ov-lbl">守備成功率</div></div>
+    <div class="ov-card"><div class="ov-val" id="ovAtkRating">—</div><div class="ov-lbl">攻撃レーティング</div></div>
+    <div class="ov-card"><div class="ov-val" id="ovDefRating">—</div><div class="ov-lbl">守備レーティング</div></div>
   </div>
 </div>
 
@@ -186,7 +188,7 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
 <div class="card">
   <div class="card-title">🔷 チーム特別得点</div>
   <div class="fg" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));">
-    <div class="fl"><label>スーパータックル数</label><input type="number" min="0" id="stAll" placeholder="0" oninput="recalcAll()"></div>
+    <div class="fl"><label>自動スーパータックル数</label><input type="number" min="0" id="stAll" placeholder="0" readonly title="アンティ表の選手別スーパータックルの合計が自動入力されます"></div>
     <div class="fl"><label>相手ミス数</label><input type="number" min="0" id="emAll" placeholder="0" oninput="recalcAll()"></div>
     <div class="fl"><label>ローナー回数（×2点）</label><input type="number" min="0" id="loAll" placeholder="0" oninput="recalcAll()"></div>
   </div>
@@ -218,7 +220,7 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
       <tr class="cat">
         <th class="c-gold" colspan="2">POS / 選手名</th>
         <th class="c-gold" colspan="7">基本入力</th>
-        <th class="c-calc" colspan="9">自動計算値</th>
+        <th class="c-calc" colspan="10">自動計算値</th>
         <th class="c-gold" colspan="1">メモ</th>
         <th colspan="1"></th>
       </tr>
@@ -241,6 +243,7 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
         <th class="ca" style="min-width:62px">ボーナス<br>取得率</th>
         <th class="ca" style="min-width:62px">3rd<br>成功率</th>
         <th class="ca" style="min-width:62px">攻撃<br>期待値/回</th>
+        <th class="ca" style="min-width:64px">攻撃<br>レーティング</th>
         <th class="in" style="min-width:110px"></th>
         <th style="width:32px"></th>
       </tr>
@@ -266,9 +269,9 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
     <thead>
       <tr class="cat">
         <th class="c-blue" colspan="2">POS / 選手名</th>
-        <th class="c-blue" colspan="3">基本入力</th>
+        <th class="c-blue" colspan="4">基本入力</th>
         <th class="c-tech" colspan="7">技別成功数（入力）</th>
-        <th class="c-calc" colspan="4">自動計算値</th>
+        <th class="c-calc" colspan="6">自動計算値</th>
         <th class="c-calc tech-col" colspan="7">技別成功率（自動）</th>
         <th class="c-calc tech-col" colspan="7">技別構成比（自動）</th>
         <th class="c-blue" colspan="1">メモ</th>
@@ -280,6 +283,7 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
         <th class="in" style="min-width:60px">チャージ<br>回数</th>
         <th class="in" style="min-width:60px">クリーン数</th>
         <th class="in" style="min-width:60px">ライン<br>アウト<br>誘発数</th>
+        <th class="in" style="min-width:60px">スーパー<br>タックル<br>(ST)</th>
         <th class="in" style="min-width:60px">CHAIN</th>
         <th class="in" style="min-width:60px">TACKLE</th>
         <th class="in" style="min-width:60px">DIVE</th>
@@ -291,6 +295,8 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
         <th class="ca" style="min-width:62px">守備<br>失敗数</th>
         <th class="ca" style="min-width:62px">守備<br>成功率</th>
         <th class="ca" style="min-width:62px">守備<br>失敗率</th>
+        <th class="ca" style="min-width:62px">加重<br>失敗率<br>(Cl×2)</th>
+        <th class="ca" style="min-width:64px">守備<br>レーティング</th>
         <th class="ca tech-col" style="min-width:58px">CHAIN率</th>
         <th class="ca tech-col" style="min-width:58px">TACKLE率</th>
         <th class="ca tech-col" style="min-width:58px">DIVE率</th>
@@ -340,9 +346,7 @@ tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
 <div class="actions">
   <button class="btn btn-p" onclick="saveData()">💾 保存する</button>
   <button class="btn btn-s" onclick="exportAll()">📥 CSV（全体）</button>
-  <button class="btn btn-s" id="csvH1Btn" onclick="exportHalf(1)" disabled>📥 CSV（前半）</button>
-  <button class="btn btn-s" id="csvH2Btn" onclick="exportHalf(2)" disabled>📥 CSV（後半）</button>
-  <button class="btn btn-s" onclick="window.print()">🖨️ 印刷</button>
+  <button class="btn btn-s" onclick="exportFormatted()">📋 整形テキスト出力</button>
   <button class="btn btn-d" onclick="resetAll()">🗑️ リセット</button>
 </div>
 </div>
@@ -407,7 +411,7 @@ function toggleHalf(){
 function insertSeps(){
   clearSeps();
   _insertSep('raidBody',rSplit,21);
-  _insertSep('antiBody',aSplit,32);
+  _insertSep('antiBody',aSplit,35);
 }
 function _insertSep(bid,idx,cols){
   const body=$(bid), rows=[...body.querySelectorAll('tr:not(.sep)')];
@@ -432,8 +436,9 @@ function _applyBadge(bid,idx){
 }
 function clearBadges(){ document.querySelectorAll('.hb').forEach(b=>b.remove()); }
 function updateSpNote(){
-  const st=nn(gv('stAll')),em=nn(gv('emAll')),lo=nn(gv('loAll'));
-  sc('stSnap',stSnap); sc('stH2d',Math.max(0,st-stSnap));
+  const em=nn(gv('emAll')),lo=nn(gv('loAll'));
+  sc('stSnap',antiAgg(getHalfRows('antiBody',1)).ST);
+  sc('stH2d',antiAgg(getHalfRows('antiBody',2)).ST);
   sc('emSnap',emSnap); sc('emH2d',Math.max(0,em-emSnap));
   sc('loSnap',loSnap); sc('loH2d',Math.max(0,lo-loSnap));
 }
@@ -465,6 +470,7 @@ function addRaidRow(d){
     '<td class="cc" id="rBonusR'+i+'">—</td>'+
     '<td class="cc" id="r3SR'+i+'">—</td>'+
     '<td class="cc pos" id="rEV'+i+'">—</td>'+
+    '<td class="cc" id="rRating'+i+'">—</td>'+
     '<td><input class="cell memo" type="text" placeholder="メモ"></td>'+
     '<td><button class="del-btn" onclick="delRow(\'rr'+i+'\')">✕</button></td>';
   $('raidBody').appendChild(tr);
@@ -498,12 +504,53 @@ function calcRaid(i){
   sc('rBonusR'+i, pct(B,N));
   sc('r3SR'+i,    pct(t3S,t3N));
   sc('rEV'+i,     N>0?(pts/N).toFixed(2):'—');
+  const rr=raidRating(N,Ret,TP,B,t3S);
+  sc('rRating'+i, rr!=null?rr.toFixed(2):'—');
   recalcAll();
 }
 
 // ── ANTI rows ──
 let ac=0;
 const TECHS=['chain','tackle','dive','chase','bcatch','counter','block'];
+const CLEAN_W=2; // クリーン被弾の失敗加重（通常失敗の2倍）
+// ── レーティング（攻守）: 基準6.0 + Σ(難易度重み×実数) × 関与シュリンク, 1–10にクランプ ──
+const RATE_BASE=6.0, RATE_C=8;                          // 基準点・関与シュリンク定数
+const RW={tp:0.30,b:0.20,third:0.25,caught:-0.30};      // レイド重み（エンプティ=0）
+const AW={ds:0.25,lo:0.20,st:0.30,cl:-0.20,fail:-0.10}; // アンティ重み（st=スーパータックル加点）
+const clampR=x=>Math.max(1,Math.min(10,x));
+function raidRating(N,Ret,TP,B,t3S){
+  if(N<=0) return null;
+  const caught=Math.max(0,N-Ret);
+  const delta=TP*RW.tp + B*RW.b + t3S*RW.third + caught*RW.caught;
+  return clampR(RATE_BASE + delta*(N/(N+RATE_C)));
+}
+function antiRating(Ch,Cl,Lo,ST,DS){
+  if(Ch<=0) return null;
+  const fail=Math.max(0,Ch-DS-Cl-Lo);
+  const delta=DS*AW.ds + Lo*AW.lo + ST*AW.st + Cl*AW.cl + fail*AW.fail;
+  return clampR(RATE_BASE + delta*(Ch/(Ch+RATE_C)));
+}
+// 選手別集計（getRaid/getAnti オブジェクト配列 → 選手単位の合計）
+function aggRaidByPlayer(rows){
+  const map={},order=[];
+  rows.forEach(r=>{const k=(r.pos||'')+'|'+(r.name||'');
+    if(!map[k]){map[k]={name:r.name,pos:r.pos,N:0,Ret:0,S:0,TP:0,B:0,t3N:0,t3S:0};order.push(k);}
+    const m=map[k];m.N+=nn(r.raids);m.Ret+=nn(r.ret);m.S+=nn(r.succ);m.TP+=nn(r.tp);m.B+=nn(r.bonus);m.t3N+=nn(r.thirdN);m.t3S+=nn(r.thirdS);});
+  return order.map(k=>map[k]);
+}
+function aggAntiByPlayer(rows){
+  const map={},order=[];
+  rows.forEach(a=>{const k=(a.pos||'')+'|'+(a.name||'');
+    if(!map[k]){map[k]={name:a.name,pos:a.pos,Ch:0,Cl:0,Lo:0,ST:0,DS:0};order.push(k);}
+    const m=map[k];m.Ch+=nn(a.charge);m.Cl+=nn(a.clean);m.Lo+=nn(a.lineout);m.ST+=nn(a.supertackle);m.DS+=TECHS.reduce((s,t)=>s+nn(a[t]),0);});
+  return order.map(k=>map[k]);
+}
+// チームレーティング = 選手別レーティングの関与加重平均
+function teamRatings(raidObjs,antiObjs){
+  let aS=0,aW=0; aggRaidByPlayer(raidObjs).forEach(m=>{const r=raidRating(m.N,m.Ret,m.TP,m.B,m.t3S);if(r!=null){aS+=r*m.N;aW+=m.N;}});
+  let dS=0,dW=0; aggAntiByPlayer(antiObjs).forEach(m=>{const r=antiRating(m.Ch,m.Cl,m.Lo,m.ST,m.DS);if(r!=null){dS+=r*m.Ch;dW+=m.Ch;}});
+  return {atk:aW>0?aS/aW:null, def:dW>0?dS/dW:null};
+}
 function addAntiRow(d){
   d=d||{};
   const i=ac++;
@@ -519,18 +566,21 @@ function addAntiRow(d){
     '<td><input class="cell" type="number" min="0" placeholder="0" id="aCh'+i+'" oninput="calcAnti('+i+')"></td>'+
     '<td><input class="cell" type="number" min="0" placeholder="0" id="aCl'+i+'" oninput="calcAnti('+i+')"></td>'+
     '<td><input class="cell" type="number" min="0" placeholder="0" id="aLo'+i+'" oninput="calcAnti('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="aST'+i+'" oninput="calcAnti('+i+')"></td>'+
     techInp+
     '<td class="cc pos" id="aDS'+i+'">—</td>'+
     '<td class="cc neg" id="aDF'+i+'">—</td>'+
     '<td class="cc" id="aDSR'+i+'">—</td>'+
     '<td class="cc neg" id="aDFR'+i+'">—</td>'+
+    '<td class="cc neg" id="aWFR'+i+'">—</td>'+
+    '<td class="cc" id="aRating'+i+'">—</td>'+
     techRate+techRatio+
     '<td><input class="cell memo" type="text" placeholder="メモ"></td>'+
     '<td><button class="del-btn" onclick="delRow(\'ar'+i+'\')">✕</button></td>';
   $('antiBody').appendChild(tr);
   if(d.pos) tr.querySelector('select').value=d.pos;
-  const numIds=['aCh'+i,'aCl'+i,'aLo'+i,...TECHS.map(t=>'a'+t+i)];
-  const numVals=[d.charge,d.clean,d.lineout,...TECHS.map(t=>d[t])];
+  const numIds=['aCh'+i,'aCl'+i,'aLo'+i,'aST'+i,...TECHS.map(t=>'a'+t+i)];
+  const numVals=[d.charge,d.clean,d.lineout,d.supertackle,...TECHS.map(t=>d[t])];
   numIds.forEach((id,idx)=>{ const el=$(id); if(el&&numVals[idx]!==undefined&&numVals[idx]!=='') el.value=numVals[idx]; });
   const nameEl=tr.querySelectorAll('input')[0]; if(d.name) nameEl.value=d.name;
   const memoEl=tr.querySelectorAll('input')[tr.querySelectorAll('input').length-1]; if(d.note) memoEl.value=d.note;
@@ -544,14 +594,20 @@ function addAntiRow(d){
 }
 
 function calcAnti(i){
-  const Ch=nn(gv('aCh'+i)), Cl=nn(gv('aCl'+i)), Lo=nn(gv('aLo'+i));
+  const Ch=nn(gv('aCh'+i)), Cl=nn(gv('aCl'+i)), Lo=nn(gv('aLo'+i)), ST=nn(gv('aST'+i));
   const tv=TECHS.map(t=>nn(gv('a'+t+i)));
   const DS=tv.reduce((a,b)=>a+b,0);
   const DF=Ch>0?Math.max(0,Ch-DS-Cl-Lo):'—';
+  const WF=typeof DF==='number'?(DF+CLEAN_W*Cl):'—';
   sc('aDS'+i, Ch>0?DS:'—');
   sc('aDF'+i, DF);
   sc('aDSR'+i, pct(DS,Ch));
   sc('aDFR'+i, typeof DF==='number'?pct(DF,Ch):'—');
+  sc('aWFR'+i, typeof WF==='number'?pct(WF,Ch):'—');
+  const ar=antiRating(Ch,Cl,Lo,ST,DS);
+  sc('aRating'+i, ar!=null?ar.toFixed(2):'—');
+  // ST は DS のサブ集合（3人以下での捕獲）。ST>DS は入力矛盾なので警告
+  const stEl=$('aST'+i); if(stEl) stEl.style.borderColor=(ST>DS)?'var(--red)':'';
   TECHS.forEach((t,idx)=>{
     sc('ar'+t+i, pct(tv[idx],Ch));
     sc('aq'+t+i, DS>0?pct(tv[idx],DS):'—');
@@ -582,11 +638,12 @@ function getAnti(tr){
     name:inp[0]?inp[0].value:'',
     charge:inp[1]?inp[1].value:'', clean:inp[2]?inp[2].value:'',
     lineout:inp[3]?inp[3].value:'',
-    chain:inp[4]?inp[4].value:'', tackle:inp[5]?inp[5].value:'',
-    dive:inp[6]?inp[6].value:'', chase:inp[7]?inp[7].value:'',
-    bcatch:inp[8]?inp[8].value:'', counter:inp[9]?inp[9].value:'',
-    block:inp[10]?inp[10].value:'',
-    note:inp[11]?inp[11].value:''
+    supertackle:inp[4]?inp[4].value:'',
+    chain:inp[5]?inp[5].value:'', tackle:inp[6]?inp[6].value:'',
+    dive:inp[7]?inp[7].value:'', chase:inp[8]?inp[8].value:'',
+    bcatch:inp[9]?inp[9].value:'', counter:inp[10]?inp[10].value:'',
+    block:inp[11]?inp[11].value:'',
+    note:inp[12]?inp[12].value:''
   };
 }
 function getHalfRows(bid,half){
@@ -600,7 +657,7 @@ function renderTotal(){
   const el=$('sumH0'); if(!el) return;
   const rRows=[...$('raidBody').querySelectorAll('tr:not(.sep)')];
   const aRows=[...$('antiBody').querySelectorAll('tr:not(.sep)')];
-  const st=nn(gv('stAll')),em=nn(gv('emAll')),lo=nn(gv('loAll'));
+  const em=nn(gv('emAll')),lo=nn(gv('loAll'));
 
   // Aggregate raid by player name+pos
   const rMap={}, rOrder=[];
@@ -617,14 +674,15 @@ function renderTotal(){
   aRows.forEach(tr=>{
     const d=getAnti(tr);
     const key=(d.pos||'')+'|'+(d.name||'');
-    if(!aMap[key]){ aMap[key]={pos:d.pos,name:d.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)}; aOrder.push(key); }
+    if(!aMap[key]){ aMap[key]={pos:d.pos,name:d.name,Ch:0,Cl:0,Lo:0,ST:0,tv:TECHS.map(()=>0)}; aOrder.push(key); }
     const a=aMap[key];
-    a.Ch+=nn(d.charge);a.Cl+=nn(d.clean);a.Lo+=nn(d.lineout);
+    a.Ch+=nn(d.charge);a.Cl+=nn(d.clean);a.Lo+=nn(d.lineout);a.ST+=nn(d.supertackle);
     TECHS.forEach((t,i)=>a.tv[i]+=nn(d[t]));
   });
 
   // Totals
   const rr=raidAgg(rRows), aa=antiAgg(aRows);
+  const st=aa.ST;
   const score=rr.pts+st+em+(lo*2)+aa.DS;
   const caught=rr.N>0?Math.max(0,rr.N-rr.Ret):0;
   const empty=rr.Ret>0?Math.max(0,rr.Ret-rr.S):0;
@@ -649,11 +707,13 @@ function renderTotal(){
     const a=aMap[key];
     const DS2=a.tv.reduce((x,y)=>x+y,0);
     const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'—';
+    const WF2=typeof DF2==='number'?(DF2+CLEAN_W*a.Cl):'—';
     return `<tr><td>${a.pos||'—'}</td><td>${a.name||'—'}</td>
-      <td>${a.Ch}</td><td>${a.Cl}</td><td>${a.Lo}</td>
+      <td>${a.Ch}</td><td>${a.Cl}</td><td>${a.Lo}</td><td>${a.ST}</td>
       ${tds(a.tv)}
       <td class="cp">${a.Ch>0?DS2:'—'}</td><td class="cv" style="color:var(--red)">${DF2}</td>
-      <td class="cv">${pct(DS2,a.Ch)}</td><td class="cv" style="color:var(--red)">${typeof DF2==='number'?pct(DF2,a.Ch):'—'}</td></tr>`;
+      <td class="cv">${pct(DS2,a.Ch)}</td><td class="cv" style="color:var(--red)">${typeof DF2==='number'?pct(DF2,a.Ch):'—'}</td>
+      <td class="cv" style="color:var(--red)">${typeof WF2==='number'?pct(WF2,a.Ch):'—'}</td></tr>`;
   }).join('');
 
   el.innerHTML=`
@@ -686,16 +746,17 @@ function renderTotal(){
     <div class="sec-lbl a">🛡️ アンティ（選手別集計）</div>
     <div class="tbl-wrap"><table class="sum-tbl"><thead><tr>
       <th class="in">POS</th><th class="in">選手名</th>
-      <th class="in">チャージ</th><th class="in">クリーン</th><th class="in">ラインアウト</th>
+      <th class="in">チャージ</th><th class="in">クリーン</th><th class="in">ラインアウト</th><th class="in">ST</th>
       <th class="in">CHAIN</th><th class="in">TACKLE</th><th class="in">DIVE</th><th class="in">CHASE</th><th class="in">BACK CATCH</th><th class="in">COUNTER</th><th class="in">BLOCK</th>
-      <th class="ca">守備成功数</th><th class="ca">守備失敗数</th><th class="ca">守備成功率</th><th class="ca">守備失敗率</th>
+      <th class="ca">守備成功数</th><th class="ca">守備失敗数</th><th class="ca">守備成功率</th><th class="ca">守備失敗率</th><th class="ca">加重失敗率</th>
     </tr></thead><tbody>
       ${aHtml}
       <tr class="tot"><td></td><td>合計</td>
-        <td>${aa.Ch}</td><td>${aa.Cl}</td><td>${aa.Lo}</td>
+        <td>${aa.Ch}</td><td>${aa.Cl}</td><td>${aa.Lo}</td><td>${aa.ST}</td>
         ${tds(aa.tv)}
         <td class="cp">${aa.DS}</td><td class="cv" style="color:var(--red)">${aa.DF}</td>
         <td class="cv">${pct(aa.DS,aa.Ch)}</td><td class="cv" style="color:var(--red)">${aa.Ch>0?pct(aa.DF,aa.Ch):'—'}</td>
+        <td class="cv" style="color:var(--red)">${aa.Ch>0?pct(aa.DF+CLEAN_W*aa.Cl,aa.Ch):'—'}</td>
       </tr>
     </tbody></table></div>`;
   $('totalSumWrap').style.display='block';
@@ -703,18 +764,21 @@ function renderTotal(){
 
 // ── Recalc all ──
 function recalcAll(){
-  let rN=0,rS=0,rPts=0;
+  let rN=0,rS=0,rPts=0; const _raidObjs=[];
   $('raidBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
-    const d=getRaid(tr);
+    const d=getRaid(tr); _raidObjs.push(d);
     rN+=nn(d.raids); rS+=nn(d.succ); rPts+=nn(d.tp)+nn(d.bonus);
   });
-  let aCh=0,aDS=0;
+  let aCh=0,aDS=0,aST=0; const _antiObjs=[];
   $('antiBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
-    const d=getAnti(tr);
+    const d=getAnti(tr); _antiObjs.push(d);
     aCh+=nn(d.charge);
-    aDS+=TECHS.reduce((s,t,i)=>s+nn(d[t]),0);
+    aDS+=TECHS.reduce((s,t)=>s+nn(d[t]),0);
+    aST+=nn(d.supertackle);
   });
-  const st=nn(gv('stAll')),em=nn(gv('emAll')),lo=nn(gv('loAll'));
+  const _tr=teamRatings(_raidObjs,_antiObjs);
+  const st=aST,em=nn(gv('emAll')),lo=nn(gv('loAll'));
+  if($('stAll')) $('stAll').value=aST||'';
   const score=rPts+st+em+(lo*2)+aDS;
   sc('ovScore',score); sc('ovAtks',rN||'—'); sc('ovDefSucc',aDS||'—');
   // 攻撃成功率の分母=非エンプティレイド数
@@ -727,6 +791,8 @@ function recalcAll(){
   });
   sc('ovAtkRate',rNonEmpty>0?(rS/rNonEmpty*100).toFixed(1):'—');
   sc('ovDefRate',aCh>0?(aDS/aCh*100).toFixed(1):'—');
+  sc('ovAtkRating', _tr.atk!=null?_tr.atk.toFixed(2):'—');
+  sc('ovDefRating', _tr.def!=null?_tr.def.toFixed(2):'—');
   $('scoreUs').value=score;
   const opp=gv('scoreOpp');
   $('result').value=opp!==''?(score>nn(opp)?'勝利':score<nn(opp)?'敗北':'引き分け'):'';
@@ -742,14 +808,13 @@ function raidAgg(rows){
   return{N,Ret,S,TP,B,t3N,t3S,pts:TP+B};
 }
 function antiAgg(rows){
-  let Ch=0,Cl=0,Lo=0,DS=0; const tv=TECHS.map(()=>0);
-  rows.forEach(tr=>{ const d=getAnti(tr); Ch+=nn(d.charge);Cl+=nn(d.clean);Lo+=nn(d.lineout);
+  let Ch=0,Cl=0,Lo=0,DS=0,ST=0; const tv=TECHS.map(()=>0);
+  rows.forEach(tr=>{ const d=getAnti(tr); Ch+=nn(d.charge);Cl+=nn(d.clean);Lo+=nn(d.lineout);ST+=nn(d.supertackle);
     TECHS.forEach((t,i)=>{ const v=nn(d[t]);tv[i]+=v;DS+=v; }); });
-  return{Ch,Cl,Lo,DS,DF:Ch>0?Math.max(0,Ch-DS-Cl-Lo):0,tv};
+  return{Ch,Cl,Lo,DS,ST,DF:Ch>0?Math.max(0,Ch-DS-Cl-Lo):0,tv};
 }
 function renderHalf(half,el){
   const lbl=half===1?'前半':'後半', cls=half===1?'h1':'h2';
-  const st=half===1?stSnap:Math.max(0,nn(gv('stAll'))-stSnap);
   const em=half===1?emSnap:Math.max(0,nn(gv('emAll'))-emSnap);
   const lo=half===1?loSnap:Math.max(0,nn(gv('loAll'))-loSnap);
 
@@ -776,21 +841,22 @@ function renderHalf(half,el){
   getHalfRows('antiBody',half).forEach(tr=>{
     const d=getAnti(tr);
     const key=(d.pos||'')+'|'+(d.name||'');
-    if(!aMap[key]){aMap[key]={pos:d.pos,name:d.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)};aOrder.push(key);}
+    if(!aMap[key]){aMap[key]={pos:d.pos,name:d.name,Ch:0,Cl:0,Lo:0,ST:0,tv:TECHS.map(()=>0)};aOrder.push(key);}
     const a=aMap[key];
-    a.Ch+=nn(d.charge);a.Cl+=nn(d.clean);a.Lo+=nn(d.lineout);
+    a.Ch+=nn(d.charge);a.Cl+=nn(d.clean);a.Lo+=nn(d.lineout);a.ST+=nn(d.supertackle);
     TECHS.forEach((t,i)=>a.tv[i]+=nn(d[t]));
   });
   // Compute totals from aggregated data
-  let atCh=0,atCl=0,atLo=0,atDS=0;
+  let atCh=0,atCl=0,atLo=0,atDS=0,atST=0;
   const atTv=TECHS.map(()=>0);
   aOrder.forEach(k=>{
     const a=aMap[k];
-    atCh+=a.Ch;atCl+=a.Cl;atLo+=a.Lo;
+    atCh+=a.Ch;atCl+=a.Cl;atLo+=a.Lo;atST+=a.ST;
     a.tv.forEach((v,i)=>{atTv[i]+=v;atDS+=v;});
   });
   const atDF=atCh>0?Math.max(0,atCh-atDS-atCl-atLo):0;
 
+  const st=atST;
   const score=rtPts+st+em+(lo*2)+atDS;
 
   // ── Build row HTML ──
@@ -814,14 +880,16 @@ function renderHalf(half,el){
     const a=aMap[k];
     const DS2=a.tv.reduce((x,y)=>x+y,0);
     const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'—';
+    const WF2=typeof DF2==='number'?(DF2+CLEAN_W*a.Cl):'—';
     return `<tr>
       <td>${a.pos||'—'}</td><td>${a.name||'—'}</td>
-      <td>${a.Ch}</td><td>${a.Cl}</td><td>${a.Lo}</td>
+      <td>${a.Ch}</td><td>${a.Cl}</td><td>${a.Lo}</td><td>${a.ST}</td>
       ${tds(a.tv)}
       <td class="cp">${a.Ch>0?DS2:'—'}</td>
       <td class="cv" style="color:var(--red)">${DF2}</td>
       <td class="cv">${pct(DS2,a.Ch)}</td>
-      <td class="cv" style="color:var(--red)">${typeof DF2==='number'?pct(DF2,a.Ch):'—'}</td></tr>`;
+      <td class="cv" style="color:var(--red)">${typeof DF2==='number'?pct(DF2,a.Ch):'—'}</td>
+      <td class="cv" style="color:var(--red)">${typeof WF2==='number'?pct(WF2,a.Ch):'—'}</td></tr>`;
   }).join('');
 
   el.innerHTML=`
@@ -858,19 +926,20 @@ function renderHalf(half,el){
     <div class="sec-lbl a">🛡️ アンティ（${lbl}）</div>
     <div class="tbl-wrap"><table class="sum-tbl"><thead><tr>
       <th class="in">POS</th><th class="in">選手名</th>
-      <th class="in">チャージ</th><th class="in">クリーン</th><th class="in">ラインアウト</th>
+      <th class="in">チャージ</th><th class="in">クリーン</th><th class="in">ラインアウト</th><th class="in">ST</th>
       <th class="in">CHAIN</th><th class="in">TACKLE</th><th class="in">DIVE</th><th class="in">CHASE</th><th class="in">BACK CATCH</th><th class="in">COUNTER</th><th class="in">BLOCK</th>
-      <th class="ca">守備成功数</th><th class="ca">守備失敗数</th><th class="ca">守備成功率</th><th class="ca">守備失敗率</th>
+      <th class="ca">守備成功数</th><th class="ca">守備失敗数</th><th class="ca">守備成功率</th><th class="ca">守備失敗率</th><th class="ca">加重失敗率</th>
     </tr></thead><tbody>
       ${aRows}
       <tr class="tot">
         <td></td><td>合計</td>
-        <td>${atCh}</td><td>${atCl}</td><td>${atLo}</td>
+        <td>${atCh}</td><td>${atCl}</td><td>${atLo}</td><td>${atST}</td>
         ${tds(atTv)}
         <td class="cp">${atDS}</td>
         <td class="cv" style="color:var(--red)">${atDF}</td>
         <td class="cv">${pct(atDS,atCh)}</td>
         <td class="cv" style="color:var(--red)">${atCh>0?pct(atDF,atCh):'—'}</td>
+        <td class="cv" style="color:var(--red)">${atCh>0?pct(atDF+CLEAN_W*atCl,atCh):'—'}</td>
       </tr>
     </tbody></table></div>`;
 }
@@ -891,14 +960,14 @@ function collectData(){
 
 function saveData(){
   try{
-    localStorage.setItem('kbs_v6',JSON.stringify(collectData()));
+    localStorage.setItem('kbs_v7',JSON.stringify(collectData()));
     showToast('✅ 保存しました');
   }catch(e){ showToast('⚠️ 保存失敗'); }
 }
 
 function loadSaved(){
   try{
-    const raw=localStorage.getItem('kbs_v6'); if(!raw) return;
+    const raw=localStorage.getItem('kbs_v7'); if(!raw) return;
     const d=JSON.parse(raw);
     const fields=['matchDate','eventName','teamName','oppName','scoreOpp','round','stAll','emAll','loAll'];
     fields.forEach(id=>{ const el=$(id); if(el&&d[id]!==undefined) el.value=d[id]; });
@@ -943,21 +1012,22 @@ function buildRaidCSV(rows, antiRows){
   return hdr+body+'\n';
 }
 function buildAntiCSV(rows, raidRows){
-  const hdr='POS,選手名,チャージ,クリーン,ラインアウト,CHAIN,TACKLE,DIVE,CHASE,BACK CATCH,COUNTER,BLOCK,守備成功数,守備失敗数,守備成功率,守備失敗率,メモ\n';
+  const hdr='POS,選手名,チャージ,クリーン,ラインアウト,スーパータックル,CHAIN,TACKLE,DIVE,CHASE,BACK CATCH,COUNTER,BLOCK,守備成功数,守備失敗数,守備成功率,守備失敗率,加重失敗率,メモ\n';
   const body=rows.map(a=>{
-    const Ch=nn(a.charge),Cl=nn(a.clean),Lo=nn(a.lineout);
+    const Ch=nn(a.charge),Cl=nn(a.clean),Lo=nn(a.lineout),ST=nn(a.supertackle);
     const tv=[nn(a.chain),nn(a.tackle),nn(a.dive),nn(a.chase),nn(a.bcatch),nn(a.counter),nn(a.block)];
     const DS=tv.reduce((x,y)=>x+y,0);
     const DF=Ch>0?Math.max(0,Ch-DS-Cl-Lo):'';
+    const WFR=typeof DF==='number'?pct(DF+CLEAN_W*Cl,Ch):'';
     const amemo='"'+(a.note||'').replace(/"/g,'""')+'"';
-    return [a.pos||'',a.name||'',a.charge||0,a.clean||0,a.lineout||0,a.chain||0,a.tackle||0,a.dive||0,a.chase||0,a.bcatch||0,a.counter||0,a.block||0,Ch>0?DS:'',DF,pct(DS,Ch),typeof DF==='number'?pct(DF,Ch):'',amemo].join(',');
+    return [a.pos||'',a.name||'',a.charge||0,a.clean||0,a.lineout||0,ST||0,a.chain||0,a.tackle||0,a.dive||0,a.chase||0,a.bcatch||0,a.counter||0,a.block||0,Ch>0?DS:'',DF,pct(DS,Ch),typeof DF==='number'?pct(DF,Ch):'',WFR,amemo].join(',');
   }).join('\n');
   return hdr+body+'\n';
 }
 
 function buildTotalSummaryCSV(d){
   const raidRows=d.raidRows, antiRows=d.antiRows;
-  const st=nn(d.stAll),em=nn(d.emAll),lo=nn(d.loAll);
+  const em=nn(d.emAll),lo=nn(d.loAll);
   // Aggregate raid by player
   const rMap={}, rOrder=[];
   raidRows.forEach(r=>{
@@ -970,9 +1040,9 @@ function buildTotalSummaryCSV(d){
   const aMap={}, aOrder=[];
   antiRows.forEach(a=>{
     const key=(a.pos||'')+'|'+(a.name||'');
-    if(!aMap[key]){ aMap[key]={pos:a.pos,name:a.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)}; aOrder.push(key); }
+    if(!aMap[key]){ aMap[key]={pos:a.pos,name:a.name,Ch:0,Cl:0,Lo:0,ST:0,tv:TECHS.map(()=>0)}; aOrder.push(key); }
     const m=aMap[key];
-    m.Ch+=nn(a.charge);m.Cl+=nn(a.clean);m.Lo+=nn(a.lineout);
+    m.Ch+=nn(a.charge);m.Cl+=nn(a.clean);m.Lo+=nn(a.lineout);m.ST+=nn(a.supertackle);
     TECHS.forEach((t,i)=>m.tv[i]+=nn(a[t]));
   });
   // Team totals
@@ -980,10 +1050,11 @@ function buildTotalSummaryCSV(d){
   rOrder.forEach(k=>{const r=rMap[k];rN+=r.N;rRet+=r.Ret;rS+=r.S;rTP+=r.TP;rB+=r.B;rt3N+=r.t3N;rt3S+=r.t3S;rPts+=r.TP+r.B;});
   const rEmpty=rRet>0?Math.max(0,rRet-rS):'';
   const rNonEmp=rN-(typeof rEmpty==='number'?rEmpty:0);
-  let aCh=0,aCl=0,aLo=0,aDS=0;
+  let aCh=0,aCl=0,aLo=0,aDS=0,aST=0;
   const aTv=TECHS.map(()=>0);
-  aOrder.forEach(k=>{const a=aMap[k];aCh+=a.Ch;aCl+=a.Cl;aLo+=a.Lo;a.tv.forEach((v,i)=>{aTv[i]+=v;aDS+=v;});});
+  aOrder.forEach(k=>{const a=aMap[k];aCh+=a.Ch;aCl+=a.Cl;aLo+=a.Lo;aST+=a.ST;a.tv.forEach((v,i)=>{aTv[i]+=v;aDS+=v;});});
   const aDF=aCh>0?Math.max(0,aCh-aDS-aCl-aLo):'';
+  const st=aST;
   const score=rPts+st+em+(lo*2)+aDS;
 
   let s='\n## 試合全体サマリー\n';
@@ -1003,22 +1074,23 @@ function buildTotalSummaryCSV(d){
     s+=[r.pos||'',r.name||'',r.N,r.Ret,r.S,r.TP,r.B,r.t3N,r.t3S,ca,em2,r.N>0?pts:'',ne>0?pct(r.S,ne):'',r.N>0?pct(r.Ret,r.N):'',typeof em2==='number'?pct(em2,r.N):'',r.N>0?pct(r.B,r.N):'',pct(r.t3S,r.t3N),r.N>0?(pts/r.N).toFixed(2):''].join(',')+'\n';
   });
   s+='\n### チームアンティ集計（全体）\n';
-  s+='総チャージ,守備成功数,守備失敗数,守備成功率,守備失敗率,'+TECHS.join(',')+'\n';
-  s+=[aCh,aCh>0?aDS:'',aDF,pct(aDS,aCh),typeof aDF==='number'?pct(aDF,aCh):''].concat(aTv).join(',')+'\n';
+  s+='総チャージ,スーパータックル,守備成功数,守備失敗数,守備成功率,守備失敗率,加重失敗率,'+TECHS.join(',')+'\n';
+  s+=[aCh,aST,aCh>0?aDS:'',aDF,pct(aDS,aCh),typeof aDF==='number'?pct(aDF,aCh):'',aCh>0?pct(aDF+CLEAN_W*aCl,aCh):''].concat(aTv).join(',')+'\n';
   s+='\n### 選手別アンティ集計（全体）\n';
-  s+='POS,選手名,チャージ,クリーン,ラインアウト,'+TECHS.join(',')+',守備成功数,守備失敗数,守備成功率,守備失敗率\n';
+  s+='POS,選手名,チャージ,クリーン,ラインアウト,スーパータックル,'+TECHS.join(',')+',守備成功数,守備失敗数,守備成功率,守備失敗率,加重失敗率\n';
   aOrder.forEach(k=>{
     const a=aMap[k];
     const DS2=a.tv.reduce((x,y)=>x+y,0);
     const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'';
-    s+=[a.pos||'',a.name||'',a.Ch,a.Cl,a.Lo,...a.tv,a.Ch>0?DS2:'',DF2,pct(DS2,a.Ch),typeof DF2==='number'?pct(DF2,a.Ch):''].join(',')+'\n';
+    const WFR2=typeof DF2==='number'?pct(DF2+CLEAN_W*a.Cl,a.Ch):'';
+    s+=[a.pos||'',a.name||'',a.Ch,a.Cl,a.Lo,a.ST,...a.tv,a.Ch>0?DS2:'',DF2,pct(DS2,a.Ch),typeof DF2==='number'?pct(DF2,a.Ch):'',WFR2].join(',')+'\n';
   });
   return s;
 }
 function buildSummaryCSV(half,d){
   const rRows=half===1?d.raidRows.slice(0,d.rSplit):d.raidRows.slice(d.rSplit);
   const aRows=half===1?d.antiRows.slice(0,d.aSplit):d.antiRows.slice(d.aSplit);
-  const st=half===1?d.stSnap:Math.max(0,nn(d.stAll)-d.stSnap);
+  const st=aRows.reduce((s,a)=>s+nn(a.supertackle),0);
   const em=half===1?d.emSnap:Math.max(0,nn(d.emAll)-d.emSnap);
   const lo=half===1?d.loSnap:Math.max(0,nn(d.loAll)-d.loSnap);
   const lbl=half===1?'前半':'後半';
@@ -1030,12 +1102,12 @@ function buildSummaryCSV(half,d){
   const rCaught=rN>0?Math.max(0,rN-rRet):'';
   const rEmpty=rRet>0?Math.max(0,rRet-rS):'';
   const rNonEmp=rN-(typeof rEmpty==='number'?rEmpty:0);
-  let aCh=0,aCl=0,aLo=0,aDS=0;
+  let aCh=0,aCl=0,aLo=0,aDS=0,aST=0;
   const aTv=TECHS.map(()=>0);
   aRows.forEach(a=>{
     const Ch=nn(a.charge),Cl=nn(a.clean),Lo=nn(a.lineout);
     const tv=TECHS.map(t=>nn(a[t]));
-    aCh+=Ch;aCl+=Cl;aLo+=Lo;
+    aCh+=Ch;aCl+=Cl;aLo+=Lo;aST+=nn(a.supertackle);
     tv.forEach((v,i)=>{aTv[i]+=v;aDS+=v;});
   });
   const aDF=aCh>0?Math.max(0,aCh-aDS-aCl-aLo):'';
@@ -1067,30 +1139,32 @@ function buildSummaryCSV(half,d){
     s+=[r.pos||'',r.name||'',r.N,r.Ret,r.S,r.TP,r.B,r.t3N,r.t3S,ca,em2,r.N>0?pts:'',ne>0?pct(r.S,ne):'',r.N>0?pct(r.Ret,r.N):'',typeof em2==='number'?pct(em2,r.N):'',r.N>0?pct(r.B,r.N):'',pct(r.t3S,r.t3N),r.N>0?(pts/r.N).toFixed(2):''].join(',')+'\n';
   });
   s+='\n### '+lbl+' チームアンティ集計\n';
-  s+='総チャージ,守備成功数,守備失敗数,守備成功率,守備失敗率,'+TECHS.join(',')+'\n';
-  s+=[aCh,aCh>0?aDS:'',aDF,pct(aDS,aCh),typeof aDF==='number'?pct(aDF,aCh):''].concat(aTv).join(',')+'\n';
+  s+='総チャージ,スーパータックル,守備成功数,守備失敗数,守備成功率,守備失敗率,加重失敗率,'+TECHS.join(',')+'\n';
+  s+=[aCh,aST,aCh>0?aDS:'',aDF,pct(aDS,aCh),typeof aDF==='number'?pct(aDF,aCh):'',aCh>0?pct(aDF+CLEAN_W*aCl,aCh):''].concat(aTv).join(',')+'\n';
   // Aggregate anti by player
   const _saMap={}, _saOrder=[];
   aRows.forEach(a=>{
     const key=(a.pos||'')+'|'+(a.name||'');
-    if(!_saMap[key]){_saMap[key]={pos:a.pos,name:a.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)};_saOrder.push(key);}
+    if(!_saMap[key]){_saMap[key]={pos:a.pos,name:a.name,Ch:0,Cl:0,Lo:0,ST:0,tv:TECHS.map(()=>0)};_saOrder.push(key);}
     const m=_saMap[key];
-    m.Ch+=nn(a.charge);m.Cl+=nn(a.clean);m.Lo+=nn(a.lineout);
+    m.Ch+=nn(a.charge);m.Cl+=nn(a.clean);m.Lo+=nn(a.lineout);m.ST+=nn(a.supertackle);
     TECHS.forEach((t,i)=>m.tv[i]+=nn(a[t]));
   });
   s+='\n### '+lbl+' 選手別アンティ\n';
-  s+='POS,選手名,チャージ,クリーン,ラインアウト,'+TECHS.join(',')+',守備成功数,守備失敗数,守備成功率,守備失敗率\n';
+  s+='POS,選手名,チャージ,クリーン,ラインアウト,スーパータックル,'+TECHS.join(',')+',守備成功数,守備失敗数,守備成功率,守備失敗率,加重失敗率\n';
   _saOrder.forEach(key=>{
     const a=_saMap[key];
     const DS2=a.tv.reduce((x,y)=>x+y,0);
     const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'';
-    s+=[a.pos||'',a.name||'',a.Ch,a.Cl,a.Lo,...a.tv,a.Ch>0?DS2:'',DF2,pct(DS2,a.Ch),typeof DF2==='number'?pct(DF2,a.Ch):''].join(',')+'\n';
+    const WFR2=typeof DF2==='number'?pct(DF2+CLEAN_W*a.Cl,a.Ch):'';
+    s+=[a.pos||'',a.name||'',a.Ch,a.Cl,a.Lo,a.ST,...a.tv,a.Ch>0?DS2:'',DF2,pct(DS2,a.Ch),typeof DF2==='number'?pct(DF2,a.Ch):'',WFR2].join(',')+'\n';
   });
   return s;
 }
 function exportAll(){
   const d=collectData();
-  const st=nn(d.stAll),em=nn(d.emAll),lo=nn(d.loAll);
+  const em=nn(d.emAll),lo=nn(d.loAll);
+  const st=d.antiRows.reduce((s,a)=>s+nn(a.supertackle),0);
   const score=gv('scoreUs');
   let rNt=0,rSt=0,rNonEmpt=0;
   $('raidBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
@@ -1127,16 +1201,79 @@ function exportAll(){
   }
   _dl(csv,'kabaddi_'+(d.matchDate||'date')+'_全体.csv');
 }
-function exportHalf(half){
+function fmtDate(s){ return (s||'').replace(/-/g,'/'); }
+function _halfLine(half,d){
+  const rRows=half===1?d.raidRows.slice(0,d.rSplit):d.raidRows.slice(d.rSplit);
+  const aRows=half===1?d.antiRows.slice(0,d.aSplit):d.antiRows.slice(d.aSplit);
+  let rS=0,rTP=0,rB=0,rNonEmp=0;
+  rRows.forEach(r=>{const N=nn(r.raids),Ret=nn(r.ret),S=nn(r.succ);const e=Ret>0?Math.max(0,Ret-S):0;rS+=S;rTP+=nn(r.tp);rB+=nn(r.bonus);rNonEmp+=N-e;});
+  let aCh=0,aDS=0;
+  aRows.forEach(a=>{aCh+=nn(a.charge);aDS+=TECHS.reduce((s,t)=>s+nn(a[t]),0);});
+  const st=aRows.reduce((s,a)=>s+nn(a.supertackle),0);
+  const em=half===1?d.emSnap:Math.max(0,nn(d.emAll)-d.emSnap);
+  const lo=half===1?d.loSnap:Math.max(0,nn(d.loAll)-d.loSnap);
+  const score=(rTP+rB)+st+em+(lo*2)+aDS;
+  let line='◻︎'+(half===1?'前半':'後半')+'\n';
+  line+='スコア：'+score+'点　攻撃成功率：'+(rNonEmp>0?pct(rS,rNonEmp):'—')+'　守備成功率：'+(aCh>0?pct(aDS,aCh):'—');
+  const sp=[];
+  if(st>0) sp.push('スーパータックル：'+st);
+  if(em>0) sp.push('相手ミス：'+em);
+  if(lo>0) sp.push('ローナー：'+lo);
+  if(sp.length) line+='　'+sp.join('　');
+  return line+'\n';
+}
+function buildFormattedText(d){
+  // 全体率はチーム全体スタッツ表示と一致させるため行ベースで集計
+  let tN=0,tS=0,tNonEmp=0;
+  d.raidRows.forEach(r=>{const N=nn(r.raids),Ret=nn(r.ret),S=nn(r.succ);const e=Ret>0?Math.max(0,Ret-S):0;tN+=N;tS+=S;tNonEmp+=N-e;});
+  let tCh=0,tDS=0;
+  d.antiRows.forEach(a=>{tCh+=nn(a.charge);tDS+=TECHS.reduce((s,t)=>s+nn(a[t]),0);});
+  const tr=teamRatings(d.raidRows,d.antiRows);
+
+  let s='';
+  s+=[fmtDate(d.matchDate),d.eventName,d.round].filter(Boolean).join(' ')+'\n';
+  s+='vs '+(d.oppName||'')+'\n';
+  s+='◻︎全体\n';
+  s+='攻撃成功率：'+(tNonEmp>0?pct(tS,tNonEmp):'—')+'\n';
+  s+='守備成功率：'+(tCh>0?pct(tDS,tCh):'—')+'\n';
+  s+='総攻撃回数：'+tN+'回\n';
+  s+='攻撃レーティング：'+(tr.atk!=null?tr.atk.toFixed(2):'—')+'\n';
+  s+='守備レーティング：'+(tr.def!=null?tr.def.toFixed(2):'—')+'\n';
+
+  // レイド（攻撃レート降順）
+  s+='\n◻︎レイド\n';
+  s+='選手, 攻撃レート, 1回当たり得点期待値, 総得点, 成功率, 生存率, 攻撃成功数, ボーナス本数, レイド本数\n';
+  const rp=aggRaidByPlayer(d.raidRows).filter(m=>m.N>0).map(m=>({...m,_r:raidRating(m.N,m.Ret,m.TP,m.B,m.t3S)}));
+  rp.sort((a,b)=>(b._r==null?-1:b._r)-(a._r==null?-1:a._r));
+  rp.forEach(m=>{
+    const pts=m.TP+m.B, e=m.Ret>0?Math.max(0,m.Ret-m.S):0, ne=m.N-e;
+    s+=[m.name||'—', m._r!=null?m._r.toFixed(2):'—', m.N>0?(pts/m.N).toFixed(2):'—', pts, ne>0?pct(m.S,ne):'—', pct(m.Ret,m.N), m.S, m.B, m.N].join(', ')+'\n';
+  });
+
+  // アンティ（守備レート降順）
+  s+='◻︎アンティ\n';
+  s+='選手, 守備レート, きっかけ回数, 守備成功率, クリーン\n';
+  const ap=aggAntiByPlayer(d.antiRows).filter(m=>m.Ch>0).map(m=>({...m,_r:antiRating(m.Ch,m.Cl,m.Lo,m.ST,m.DS)}));
+  ap.sort((a,b)=>(b._r==null?-1:b._r)-(a._r==null?-1:a._r));
+  ap.forEach(m=>{
+    s+=[m.name||'—', m._r!=null?m._r.toFixed(2):'—', m.Ch, pct(m.DS,m.Ch), m.Cl].join(', ')+'\n';
+  });
+
+  if(d.halfOn){
+    s+='\n'+_halfLine(1,d);
+    s+=_halfLine(2,d);
+  }
+  return s;
+}
+function exportFormatted(){
   const d=collectData();
-  const lbl=half===1?'前半':'後半';
-  let csv=String.fromCharCode(65279)+'# カバディ スタッツ（'+lbl+'）\n';
-  csv+='試合日,'+d.matchDate+'\n';
-  csv+='大会,'+d.eventName+'\n';
-  csv+='自チーム,'+d.teamName+'\n';
-  csv+='相手,'+d.oppName+'\n';
-  csv+=buildSummaryCSV(half,d);
-  _dl(csv,'kabaddi_'+(d.matchDate||'date')+'_'+lbl+'.csv');
+  const txt=buildFormattedText(d);
+  const uri='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);
+  const a=document.createElement('a');
+  a.href=uri; a.download='kabaddi_'+(d.matchDate||'date')+'_整形.txt'; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>document.body.removeChild(a),200);
+  showToast('📋 整形テキストを出力しました');
 }
 
 function resetAll(){
@@ -1144,7 +1281,7 @@ function resetAll(){
   $('raidBody').innerHTML=''; $('antiBody').innerHTML='';
   ['matchDate','eventName','teamName','oppName','scoreOpp','round','stAll','emAll','loAll'].forEach(id=>{ const e=$(id);if(e)e.value=''; });
   $('scoreUs').value=''; $('result').value='';
-  ['ovScore','ovAtks','ovDefSucc','ovAtkRate','ovDefRate'].forEach(id=>sc(id,'—'));
+  ['ovScore','ovAtks','ovDefSucc','ovAtkRate','ovDefRate','ovAtkRating','ovDefRating'].forEach(id=>sc(id,'—'));
   halfOn=false; rSplit=-1; aSplit=-1; stSnap=0; emSnap=0; loSnap=0;
   $('halfBtn').classList.remove('on'); $('halfBtn').textContent='🔔 前半終了を確定する';
   $('halfStatus').textContent='入力中（ハーフ未分割）';
