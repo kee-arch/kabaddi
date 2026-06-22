@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カバディ スタッツシート</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d11;--surf:#12151b;--surf2:#191d26;--border:#272b38;
+  --gold:#e8b400;--red:#ff4520;--blue:#3b82f6;--green:#22c55e;
+  --calc:#a78bfa;--text:#dde1ec;--muted:#5a6070;
+  --h1c:#f97316;--h2c:#22c55e;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:13px;min-height:100vh;}
+
+.hdr{background:linear-gradient(120deg,#0b0d11 0%,#181008 60%,#0b0d11 100%);border-bottom:2px solid var(--gold);padding:16px 28px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;}
+.hdr::after{content:'KABADDI';position:absolute;right:24px;top:50%;transform:translateY(-50%);font-family:'Bebas Neue',cursive;font-size:90px;letter-spacing:10px;color:rgba(232,180,0,0.04);pointer-events:none;}
+.hdr-icon{width:42px;height:42px;border-radius:8px;overflow:hidden;flex-shrink:0;}
+.hdr-icon img{width:42px;height:42px;object-fit:cover;display:block;}
+.hdr-ttl{font-family:'Bebas Neue',cursive;font-size:30px;letter-spacing:4px;color:var(--gold);line-height:1;}
+.hdr-sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:2px;}
+
+.wrap{max-width:1600px;margin:0 auto;padding:20px 14px;}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;}
+.card-title{font-family:'Bebas Neue',cursive;font-size:16px;letter-spacing:3px;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.card-title::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--border),transparent);}
+
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.fl{display:flex;flex-direction:column;gap:5px;}
+.fl label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.fl input,.fl select{background:var(--surf2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:8px 10px;font-family:'Noto Sans JP',sans-serif;font-size:13px;outline:none;width:100%;transition:border-color .2s;}
+.fl input:focus,.fl select:focus{border-color:var(--gold);}
+.fl input[readonly]{color:var(--calc);border-color:rgba(167,139,250,0.3);cursor:default;}
+.fl select option{background:var(--surf2);}
+
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.ov-card{background:var(--surf2);border:1px solid rgba(167,139,250,0.25);border-radius:10px;padding:14px;text-align:center;}
+.ov-val{font-family:'Bebas Neue',cursive;font-size:28px;color:var(--calc);line-height:1;}
+.ov-unit{font-size:12px;color:var(--muted);}
+.ov-lbl{font-size:10px;color:var(--muted);margin-top:4px;}
+
+.half-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.half-btn{padding:9px 22px;border-radius:8px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:13px;border:2px solid var(--h1c);background:transparent;color:var(--h1c);transition:all .2s;}
+.half-btn.on{background:var(--h1c);color:#000;}
+.half-status{font-size:12px;color:var(--muted);}
+.half-status .h1{color:var(--h1c);} .half-status .h2{color:var(--h2c);}
+
+.sp-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:14px;background:var(--surf2);border:1px solid rgba(59,130,246,0.25);border-radius:10px;margin-bottom:12px;}
+.sp-panel .fl label{color:var(--blue);}
+.sp-note{font-size:11px;color:var(--muted);padding:8px 10px;background:rgba(249,115,22,0.06);border-left:3px solid var(--h1c);border-radius:0 6px 6px 0;margin-top:8px;display:none;}
+.sp-note .h1{color:var(--h1c);font-weight:700;}
+
+.tabs{display:flex;gap:4px;}
+.tab{padding:10px 22px;min-height:52px;display:flex;align-items:center;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);border-bottom:none;background:var(--surf2);color:var(--muted);transition:all .2s;}
+.tab.active{background:var(--surf);color:var(--text);}
+.tab-raid.active{color:var(--red);border-top:2px solid var(--red);}
+.tab-anti.active{color:var(--blue);border-top:2px solid var(--blue);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.leg-dot{width:9px;height:9px;border-radius:2px;background:var(--gold);}
+.leg-dot.c{background:var(--calc);}
+
+.toggle-btn{padding:6px 14px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-size:11px;font-family:'Noto Sans JP',sans-serif;transition:all .2s;margin-bottom:10px;}
+.toggle-btn:hover,.toggle-btn.on{border-color:var(--green);color:var(--green);}
+
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead tr.cat th{padding:4px 6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;text-align:center;border-bottom:2px solid;white-space:nowrap;}
+.c-gold{background:rgba(232,180,0,.07);color:var(--gold);border-color:var(--gold)!important;}
+.c-calc{background:rgba(167,139,250,.07);color:var(--calc);border-color:var(--calc)!important;}
+.c-tech{background:rgba(34,197,94,.07);color:var(--green);border-color:var(--green)!important;}
+.c-blue{background:rgba(59,130,246,.07);color:var(--blue);border-color:var(--blue)!important;}
+thead tr.col th{padding:8px 6px;font-size:10px;color:var(--muted);text-align:center;border-bottom:2px solid var(--border);white-space:nowrap;line-height:1.4;}
+thead tr.col th.in{color:var(--text);} thead tr.col th.ca{color:var(--calc);}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:hover{background:rgba(255,255,255,.02);}
+tbody td{padding:6px 3px;text-align:center;vertical-align:middle;}
+tbody td:first-child{text-align:left;padding-left:8px;}
+
+input.cell{background:var(--surf2);border:1px solid transparent;border-radius:5px;color:var(--text);padding:6px 5px;font-size:13px;outline:none;width:100%;text-align:center;transition:border-color .2s;min-width:52px;font-family:'Noto Sans JP',sans-serif;}
+input.cell:focus{border-color:var(--gold);}
+input.cell.nm{text-align:left;min-width:100px;}
+input.cell.memo{min-width:110px;}
+select.cell{background:var(--surf2);border:1px solid transparent;border-radius:5px;color:var(--gold);padding:6px 4px;font-size:14px;outline:none;width:100%;text-align:center;font-family:'Bebas Neue',cursive;letter-spacing:1px;min-width:56px;cursor:pointer;}
+select.cell:focus{border-color:var(--gold);}
+
+.cc{font-family:'Bebas Neue',cursive;font-size:14px;color:var(--calc);padding:0 4px;white-space:nowrap;}
+.cc.pos{color:var(--green);} .cc.neg{color:var(--red);}
+.tech-col{} .tech-hidden .tech-col{display:none;}
+
+tr.sep td{background:rgba(249,115,22,0.07);border-top:2px solid var(--h1c);border-bottom:2px solid var(--h2c);padding:5px 10px;font-size:11px;font-weight:700;letter-spacing:1px;}
+tr.sep .lh1{color:var(--h1c);} tr.sep .lh2{color:var(--h2c);}
+.hb{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-right:4px;vertical-align:middle;}
+.hb.h1{background:rgba(249,115,22,0.15);color:var(--h1c);} .hb.h2{background:rgba(34,197,94,0.15);color:var(--h2c);}
+
+.add-btn{width:100%;padding:8px;background:transparent;border:1px dashed var(--border);border-radius:8px;color:var(--muted);cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-size:12px;margin-top:6px;transition:all .2s;}
+.add-btn:hover{border-color:var(--gold);color:var(--gold);}
+.del-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:3px 6px;border-radius:4px;}
+.del-btn:hover{color:var(--red);background:rgba(255,69,32,.1);}
+
+.sum-title{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:3px;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.sum-title.h1{color:var(--h1c);} .sum-title.h2{color:var(--h2c);}
+.sum-title::after{content:'';flex:1;height:1px;background:currentColor;opacity:.2;}
+.sum-ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px;}
+.sum-card{background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
+.sum-card .sv{font-family:'Bebas Neue',cursive;font-size:22px;line-height:1;}
+.sum-card .sl{font-size:10px;color:var(--muted);margin-top:3px;}
+.sec-lbl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:12px 0 6px;}
+.sec-lbl.r{color:var(--red);} .sec-lbl.a{color:var(--blue);}
+.sum-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;}
+.sum-tbl thead th{background:var(--surf2);padding:6px;font-size:10px;color:var(--muted);text-align:center;border-bottom:1px solid var(--border);white-space:nowrap;}
+.sum-tbl thead th.in{color:var(--text);} .sum-tbl thead th.ca{color:var(--calc);}
+.sum-tbl tbody tr{border-bottom:1px solid var(--border);}
+.sum-tbl tbody td{padding:5px 6px;text-align:center;}
+.sum-tbl tbody td:first-child{text-align:left;}
+.sum-tbl tbody td.cv{font-family:'Bebas Neue',cursive;font-size:13px;color:var(--calc);}
+.sum-tbl tbody td.cp{font-family:'Bebas Neue',cursive;font-size:13px;color:var(--green);}
+.sum-tbl tbody tr.tot{border-top:2px solid var(--border);background:rgba(255,255,255,0.02);font-weight:700;}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+.btn{padding:10px 22px;border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:13px;cursor:pointer;border:none;transition:all .2s;}
+.btn-p{background:var(--gold);color:#000;} .btn-p:hover{background:#ffd000;transform:translateY(-1px);}
+.btn-s{background:transparent;border:1px solid var(--border);color:var(--text);} .btn-s:hover{border-color:var(--gold);color:var(--gold);}
+.btn-d{background:transparent;border:1px solid rgba(255,69,32,.3);color:var(--red);} .btn-d:hover{background:rgba(255,69,32,.08);}
+
+#toast{position:fixed;bottom:22px;right:22px;background:var(--green);color:#000;padding:10px 20px;border-radius:8px;font-weight:700;font-size:12px;transform:translateY(60px);opacity:0;transition:all .3s;z-index:999;}
+#toast.show{transform:translateY(0);opacity:1;}
+@media print{.btn,.add-btn,.del-btn,.toggle-btn,.half-btn{display:none;}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE8AAABQCAYAAABYtCjIAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqUvqapkMZHkiIFN/+Bgv+BCs5uFoc6OjgIopPo5uSk4KLleS+JpCJ6j+N+fO+74zggOW5wbvcDqDu+W1zKK5ulLSX1jAS9IAzm8Zyur0r+rj/j/T703k7LWb///43Biukxqp+UGcZdH0ioxPqezyXvE4+5tBRxS7IV8onkcsjngWe9WCC+JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk//LOBv4BdcjfhUp+FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAADb5SURBVHjazZx3fGRXefe/t03vM+pdWtXV9uayXrzuGNsYbDAtlPASigkphAAvJJhAAgSCkwAhQEI39cWxMcZt1+vt3t4k7a600qq3kTS93XbeP0Ze1wRwgOTqMx9Jozuae39znnN+z+/5PUfqCUQEEiDged9Z/pnnPM8Lfpee85x4wXkvdQ4vOJ/n/116wQ/Pe1vxnG8vvBb+i/f4Vdf0Utf4q/7/8mvUTn+Q/4lDkp55lK/OtsG2BcIW2AKEEM85V0KWJWQZZFli+SUIIRAChPgfuQVUQ9i/V8BkGWxbwtQFum5jWTayBJpDwulWcHtlnC4ZVZNBkhC2wDAsSkWbYsGilLcxjPKnr6gyDoeMqklIgL0M5u8NPOn3ApiEbUOpaKPrNpoDYpUajS0emtrcNDS7qKpxEok58AcUnG4VVVWQJRkb0Es2hbxFOiVYjOvMTJeYuJhnbDjP1Fie5GIJyxI4nQoOp7I8kn/3KKq/a9AMQ5DNWDicgtZ2N2s2+1iz0U97l5dojRMCKsgSGEDRJp+zyOVNcgULW4Bty7hcGoFKDzUtKrg0UBTQwUqbTE8VOd+f4dSRJc4cW2R6PIewJdweBVmVyiD+jnCUbq1t+u3+awkUWULXBYW8RaxCYcu2AK+4PsKqdT6cNS5QJMwFg8GRPH39Wc72ZRgfL7C0oFMqCIQNlimjKgKvH0olQFbw+iRilW5a24J0dodpa/PR1ODHFXFD0SY+UeDU0QX2PDHDycPz5DIGHq8DRZWwLfG/GzxZkbBMiVzWoKpG5cbbIlx3S5T6Li+4FFKTRfYcWOKppxY4319gacaiMiKzfn2IxqYQ0UiYcCTI/HSJf/n7Q6zZ4OGvvtBOOuMmmdCIz9tcOJ9hxy8vMD6RJFTjoLrBQ3NbiGuuq2P9mhj+qAsja9F3aomdD42zb8ck2bSB1+dAkn674az+tkJUkmVyGROPD+56e4zb7qqkpsMDNpw5meFHP5nmxOEUAZeDzRsbCbSZPDU4xqteV827PtXF49+PMzmRZ/xinpmJPMgQqNDwhQN886tDFPIKVTUBrrmxG0VIfO+rx7jpygi3vqWKX9y/yOf+71GCVW62XlvH9u31rN1Yyaq1Ma6/rYWf/2iYAzvHEUi43SrWb2kU/rfBk2UJyxLkMzpbtvp56/tq6NoYAFnixJEU3/nuDP1Hk7zyukq+cu8WLNNNSXeQSgoO7Ztk+GKJzLQD0/IRiWnIFTJud4EDu8aJRH0UCl6isSjjF3OcO71EU1uaxFIRIVtse2WUuoYgf/qxFfid5/n3L50hPamz59FpVm2K8ZrXtNO7tpIVnVG2XtvAD/+tj+FzCXx+5yWq8z8GnqJI5PM2brfN3R+q4dV3VaLEnIz05finL42y/7EkPlQ+e28XPRvDfP/rM5w8kqamPsyajfV0rqxhYS5Bqeglk4lz5tgUCBm9aOHxaVTVhgAPzR0xWrtqkVBILOY4eXiSxhY3qzfX8o0vDtPWDW2rqtGcfdz5htXEKvx84VM72fvoBDfesYLX3dnOtusaae+u4GffG+CRnw2iqAqaJv+3wljp9IfueXnAyaTTJi0rVD722Va2vboCGZmvfnWCz316kIZQmBqfj1KxyFve187Tewt87tOneN0b11HfEkaWZBRZMD6yxPabu7EsFb/fSyTqxePVuDi0hNfrZmHO4DMf3s2BnRcZHYzT2BLiXN8817+6lg3bmvmHj5/E5Xaxcn09xw+Ms2VbK8Pn55kaXcKFzOmDs+x8ahLN62T1qhhrN1ZT2xCk/0R5QXE4lZfNDV8WeLIik07qbN3u42Ofa6VplY+xCwU+8Cf9xEdLfPKv1nHXO3rRTZUnHxmlua2SLdta6T88z9JCnmLeQBKCwYE5Lg5lmBhJc+7MHCeOTHN0/wSnj8/QvcpDMGiTSiVpavMxNZNnab7E5GiKpcUctY1+xodK7Hx4lGjMR9eqWooFHa/fyYGnhsllDSwhIdkSdZUa5wbmOHY6Tu/qarp6Y3StqWJoIM78bA6XS3tZIfwbgycrEpmUya2vC/PBe1rwVznYvSvJhz7Yz5231vJ/71nDD785wU++Ncraza14vS4O753ism0dVNcGiVb6KRUNjh6cILmUYfPWAHVNNg3NEjPTGXxeha3XRHjVnTUc60syN1PiltfU0dThp1iwkCWbW+5sweNRmBhLIyEzNZmisTFKVY2P8ZEFTh6ZoZAXxCpk3vTuBj70t5u45rpOTj29wE9/OkBbVwXtnSFWbahjfCTJ5GgSl/s3B/A3Ak9WJNJJgzveHOP9H25E82r8+KfzfPxPz/P+dzTz6jc18Ud3HEEvuXnNm9YyN52motLLsYPjHDsww4mnZzh6cIzjh2YxDZ33faiJuWSBnY8vcdmWCK9+XR3VzRqRmAOX08GRQ4uU0oKOriDhmJuGFg/X39pMpMLJt751Freq8fq3dTIwlOChn56lkC5xvm8erxfe96EG3vXnbbT31PCvnz/H1ITOK2/v5WdfP8nu3WPUtUbo6gyzcn0tU2MpJkYSvzGAvzZ4iiKRTprc/oYod/9lA7JT4atfm+BfPzdOwHBw/e31xCoquP97o9i2YHYqhVEymZ/NcPbMEtlMllXrnJimTWu7hz94Tx1N7R72PrVI0OuiudXLL3fM8JUvjnF6f46FeJGaOifRCifnzqf57rdH2PXQPLMTBSpr3RQKNpmFEpuuqGXLVXXoRZPp8QwdK2MEooJ1lwfJZhwoSoRH/2OUSEUA04Aj+0eRdMG+3WN4In56VkboWVvL6HCC6fE0Dpf6awP4a4GnKArplMn2m/z82cebUX0q//ilcY7vXeJfvraBMyfTHNqzyM2vW0NtY4T4dI6u3hpmp1Ic3DvG2vVebnptjGiVyitvr6Sl28PjT8xzcn+WhhY3KBYnTiY5fjBHbciHpsG1t0ToXuWlsspBU6uXiREDxZJZiBdYnCtQWeGmrsnP6f4kB3ZPsP3aJm69qwtPQEN1uDh5OM/X7u1jfqrIG/5wA5EKP/0nZhkcmEVWHWi2RS4fRzi8tK+I0LmqmnN9cyzN59Ecv94i8ivBkxWJfName5XGRz/Tiifq4Ec/nuVLn5qgq97P1be2su36Lnb9cpz+U4usXFNPLl3iyIFRTh2dY91GP9fdGuIznxthZthg05YQf/f3Q/QdLBILK1Q3qGy7JsrV11dyaE8GPW/j8Uv8+SdW0L0pSEubl/ZNMQ49nWRsIEcgqPChT62ha02IVNJg+NwS/UcSPL1nmtXranhi5xA//s4Zbru1i/ruGD+57zTj5xbpXFXLYN8MI4NJXE7BX/5dM+96fyf/8MkTeIJ+urojNLVFOXl4gmLRQlHk/x54kgSWAb6A4K/+vo2adi+/fCjOPR8cpqMqwMRkgad3xVnRXcuK7hqeeHCAI/vHOX18lsRSCVvArXdGaGr1IEzYdEWYhx6fZWbEorXOxWf/tZNXvLqSmkoHFQ0uFhYNdj+xRG2dg5vvrMYs2eRzApeicOxohv37Zrn11Q3c9uYmfH4H67dUcOW1LTy1Z4Zi0mB6MsW69fW0tEaobw7RvaqG/ftHSc7lsQybxEIew8jzN//czsbttfzjJ4c5uT/B2f45OlZX09waJhTxc+zg+H8fPFmWKBQM/uQjDWy4LszAySzf/fYEmzrDnD+XIRhyMjuVIZUwaGoNMXw+ztRoho2XBYhWybz5ndW4QzI7HkkgazB4McXUORPV0NAtiy3bgkTDCvmcjWxLNDR6mJkusnVblDWbQtiWhCQrqIqKEAp62uCud6wgGHKSzwlMA6bmijzwoxFcQmZ+PgfCwuXSiC+WSKXy3H5HN5msiaYpHNw/xrs+0MT219bz8Xf1s+OheQIhF5mFPOfOx1m9sZ7W1jCFgsG5M3M4Xep/Gb7/KXiKIpFJW1z3qhBvubuWYhH+9I/P8qprarj7bzcze9HgzLFZ6pvDXH5VM0cOjNJ3Ms7Nt8fYdJWX7ddHmV0o8LGPDpOatth8pY+PfKKDdZsD7Nm1yOy4SddKD72bgphFgQDcXoVX3l7Fqo0hSiUBkoKEgqFLNDZ5ufHVTfiCGkaJ5TzVwam+FL/40QVU2+bOt3fzJ399BXrJ5NH/OM/OXwwRjfh5wzs24vYoBCt9jI0vsG1rO/ffN04qUcIyLWobwzQ0hBgdW6K7t5KG5ghDA3ESCwVUTflPpeqXBE+SwDAgEpX4y79pJlDj4qtfmWD/QwmGTmYJh8K88o612EKmvauCC4NzHNk/zXWvDBNulPn834/SWuulfyRHdsHiX77ZzfV3VlLKmNQ2u2hqc5NJl7j+VRVEohrCBiFJWLZUFkxLAllSAAWEjECiZIBesLEtGVtSsIWEsCUcmkYuUWL95dW85T1ryGSKtHZGeMWNbYyPZZibzBEIO/js53bQWhPF6fVycTTLG9+2iYO7R4lEvVx/SydOp8Tux4YJxHx0dEfx+92cODSOIsu/2ciTFZl8xuBt761hyy0xDu9OsuuxOF/88lqmp0x+/I2zGLqguTXCycOjnD42i8Mpc9NtMWanC0QCTpq6PPz4RzNU+tzc/sYKHBrYloxhCBqaXNx0WyUVVQ6KJYElQFUUPB4Nl9eJ0+kEWUWgIMkaskPD7dJwuZ2omoZlgWkKTFMi4Hdy5bWNrFxbRaloYdsSxbyBN+Bi54FJzh+epq4+SH1TjPnpJNfd1MvXv3GE2ooQ197cRazCy9REgr07RyhkdGZnE3T21tPQHGRxLsfohUUczpcO3xcJA5IMxYJFe7eLG2+PYeYsvvnvMxgzkFySuOfea3ngB6P88Bsn2PP4ELpuIUkKum4QDKls2xbjVH+az39umNpAgMSCwXe/Ns0H72nBNKyyulyyKdkCG3B7VFSXRjJpcfJ4loEzWUaGsizMGpSyAgmBw6UQjTloaAnQ0RNlRUeQaMyDZUIuo2PbNrIkI4SEZQu8fheP7xrn5J4pKgMefnbfKW68rYdX3rGGYNSDU1P5+r37eOWtK1lcyNB/apZsxuSmV1dwxfYwu3ec4/bXr2XrdSvoPzWDoduXik7/5ciTZYliweTtd9ewcluInY8u8f/+fQ4jC08+Okd8rsSmq1rxul2cPDqB5lCxbZM3v7MaU7X55F+PkMuabFodZvJiHsOQmZvO84rrowTDKqYhELaE5pDxBJ0Mj5X4/ncm+afPXuQnX5vg2FMLLIwXEAULBQthWOQSJUbPZziye46dD42y74lpJsez+ANuauoCSJKMXirXA4UAIat84ytHWbqQpLLWxxvftYH5eI7/+MFJ9KLBDTd3ca5/nnN9M8xN51AdMoqssLRY4G3vX81gf5JCQaGtM0YinmdkaAGn88XZh/r8uU6iWLBpbXex7foIpZTJj++bwyVkXF6ZXMbgwR/2E4kFic+lKBZsrtru5bpXRXD7VO6++wwhp4tP/20H9Z1uDj2Z5MffmeXqGyJU1TswijbCAm9QYzFt8+1/uMiD35ujsGCwcqWXG99Zw6oNfhpb3IRjDhxuFZDRizKJhGBqrMjZ01kO75/nkZ8M8/j9I1x9UzN3/MFKapsCpNMlhADZsHjzXas43Rbl2ps7iVa62bC1kenpNDseOEvHyho+8smb2b37PI8+2IdUkDFti8rqEMmEm/WbW3j0oQus6Iyy7rIGjh8axzJfPPqeN/IURSKfs7jjDyrZcEOEfU8m+ek35wj7NUolk9aOCi7b1oKmwY6HL1Bdo7Hx6gBPPLZANORiaCzD+97fwPqtQbIJg9ZOL9feHKVzpQ9Tt7Es8EZcHDya5kMfOMu+BxbZtNbHBz7awB/9eT1X3F5JY7cPn1clVRAsJk1SWRtb0ohUuGnpjbJuaxVXX1tP74YqijmLXY+McuCpCQIBFyu6Y5i6jaHbVFT56N1QiyQLshkDVZboWFnN+XPz1NeF2bP3HB6XCxwSPp/Jn318LW//481MjRfJpARTY0kcToWG5jAzkymmxlM4XpB5qM9fYQXRmMpV20OIkuDhny/gsGRsBIois3lrK06X4IlfnCWT1nnD22p55LFZFsZsetfoKArccEslpZyJoijksxbIgA3CBm/YxU/un+PzH7tApUPlY3/TzKteF8NV7SI7p/Pw/bMc3J/kwmCBZNzELFqAhMOlEIo4aVnhZ8PmarZsqeHKaxpYtaGarTe08J2vnOQfP7WP8dEUr3/7GizToJA3sW0TkJAkCWGD2+cgY1nMTCRZSBQ49fQkN962GsnjobO3jm/ce5rH/uM8azY2UNcYZGhgjubWGCvX1tJ3fPpFi8alkScvj7otW/3c+uYqhs8X+PZXpvEoCgKBEIKLFxYYOjfP4nwBj0dmzSY/K7v9rN8Y5NE9cabO2CzNFdiyLYqkPFNMk7AtCV/YxQ9+PMNnPjTE6jY3n7i3hatfW4EwJe67b4ZPf3KYh3+wwHS/jpkQOHQZp63isCSkIuQWTEYH0hzcNcOePdMsZQxaWiL0rKpg9aZaZiZyPP7zQQp5kzWb6jFNGyFkbBskAYmcyee/sJv0aJpsqsiV29ppbovS0BTjoYcHeexHFzjx9DSyLLO0mGNuJsPSQp6u3mr8QScXzsbJpEvPyzwugSfJEnrJ4vVvq2LF5iAP/nSeIzuS+LxK+QIkCV23KBYsnC6FVNKkrd1DV6+PBx+d48iuDJVBNyeP55idzHHVddGydcKS8AUdPLpziU/+2Xm2rPTzyX9qY8WmIIN9ef7iw+d5+LtxnHmVqN+By62galJ5xMoCJJAUULVy8cbr0iglTY7vneHYyTmq60O0t0dYtaGa+ZkcO38xhKKq9K6roVg0sC0b1any1X89xOjhWSIhN4uLOQrZEms2NGMIkycfP49bUnG6lLKjwRLksjq5tE5jS4Sa+hDzs2kmRhJojmdVF6XTH7pHksAywR+Sedt7avH6VP79K5Okpy1Uh3RpuEqShKrKFIsCRbZ507vq+NRnzjM7ZPGG11WjuQWGbtO50sNlr4iglwRuj8LFSYMPvm+A5qCTe/6plaY1fg7uS/Gnd58lPWRRG3WBCqYtLvlPXspcI0TZUqGoEl6Pg8R0jv17xohU+2ldEaGzt5qxCwn27RimrilMfXOIQt5AVRUsAy6eXyAcdtPeU0kiWWTvjrOs29DAXDxNeiGP06HyTElD0xRKRROv30lbV4xi0WSwbx5ZkZ4/8mQZigWb7l4Pr3lrNeNjJX7wb/M4ACG9IPPQBdW1Gu94bz2SBvd9a4Y/fHs97/vbZl6xPcR1t0TZsi1cNvAIgeJy8NcfH2TmdI6Pf7aFNdvDHDuU5oN3n8eX0/AHFHSzXNX/TawfthA4XQpCFxzdN051U5jWtgh1jWFOHJpkcGCBtZsb0VwqpaJJVZWPlevr2HJVM1u2tqB4NY4fHKexMcr267qZXUgTj2dwqeolg4Etysajjp4qNIfC0MA8pZKJJJevVH5mRJmmTXuPBymocnYgT27JQFHl51kVJEnCtGyuuiaMKSzyKcGajV56NnqwsiaWaROJqmiqhGkIPH4HO3cl2PfQIne+sZIrXxlhdkznE//3Ap68issjYZiCl+uXsSyBqskoQub7XznM8IUl6lpC3PTalUyNJXjq0UFUVcEwbUzLJhp1o6gSyWSe2roAdW0xXG6NsZE4K1fVYjrKnppnypKqqrC4kGMxnsUXcBKOebAMG4nngCdE2f7R1uEFJM7358AS5Zn2OYdpCiIRDeGEj37kLOMjRarqVTZfES6fDxgm2KI8Z5VMiR9+Z4r6mMadb61C0hS+/JVxUsMm/oCKYb184C6NQFugOWVSC0V+8cN+8jmTtZsbaOus4MCuYeIzWRRZxjJt9JKJZZSpTE3MS11LiIWlLN/5wSFmJ9JUVPsp6sYl29szCcP8TAZNUYhUeLHFs3xPfsYb5/Eq1De7IG8zPlzAocjP98jJZbdSTb0Tn0flso1h3CGJ/hMF7r9vjqUlG5dHAyQsAW6Pg9N9OU4fSHD9LVEae/0cfTrJ7ocWiYWd6IbFb8uhZVkCj89B3/EpBo5N4ws42XB5I0vxPKePTKOoMrYpsE2QyyY/9h4e5+zZGYyixaqeWpyqTGWFn6JloiyjI0kgbMHCTBZh24Si7jLteSYbk6TyiAqEVCorHWSTJvFZA1WTnj9xC9A0ifi8Tizq5i8+3MnAUJrMPHz7S7Pc/eZ+nnxsCYdHxbJA1lSe2pVAs+EV10dAlXng/kWUolxeRV/oDnqOs0p6DpWXpLJQIcsykvyMybF8zqWHLCHLMgKZw/vGKeZ0mjtiBCMeBk7OUCpY2LZAliUmZjN8+av7+MV9J2HJYHo8wbatHaze2Eh8MYciK5fAEctTVSJRQNct/H4XqiYjllcVVZLAsmxCISf+oMb0vEEmaaAo0vOcWUKAwyUzMVpkbrLA2QtJdvxigaaYH0mCqYslFmZNFE1BlmyKBcGJQ0laWzx0r/axMFbk9NNp/B4Vy37Wy2rbNkJYyLKCoYsytXDIKMozFjWbUqFUNjNqEoKyviYr9nJoyZiGDVKZYlwcjDM9mSEYdlHTGGRqNMFSPI8v4EDYglxeZ3E0TcjpwEQwPZ7i2MGLdK2rYXR4gRqPF+vSxFe+hmy6RKlo4HKrKJqCMG2QJFQkCdsCf0hF8cgkkyalvI1DkV5EGYQo32yk0sHOB+fw4qJUMNFcEk0rHPSuC2CWBJqmMr9oMTmS45otIdxVDg49miA9bxDxapi2QJYhlzO5+sYYr39XD0/cP4swF7js2kp++s1ZzhzPULJMqmo8XHdrG6qmMT2eI5eaYeu1YUIxN5LiolTUSC4KDF1lfjbPgz86w+jQAusvbyRW4+dC/zzx2QyBUIxcRqcu5uMP3rmJzGKBXE7nzOk5Ri8s0rGqCrdTxbJsJPnZcJNkiWJBp1gwUR0KqkOhpNvI6rIzVNgCr08Fh0w2Y2EaNk6n+gJfcHnOu+raGO3dQXrOZlmcmuMjH+ugotZBKOrE7VHI5wVej4N4vEg+adLQ7ASHyshwAdt8Dh9Znk9cbjeBQJBgOEOsIs+G26t46pEl5udzrN9Sxfs/ehkrVsYY6s8wcPJp/uSjDcSqfezZkSUU9qCpCu09QRwuJy6Ph8nRNOMjS6zdVI8/6MYSsBTP0dIRxbQsJFtQX+fHqvahOVWGphIEvE6qq4NsvbyN/ftGCCjaJb4pSxK6aaMXTRSHgqrKlBBISOXcViBwuSSQFYqFsvLxQge8EKBp5SLOkztmqan20LTSw8arQiAJTEPCsiRAQpZVkkkD27SIVLhAklmcs1CEjJCeb0WXZQ2H5iOVtAj4ZeyUSkWNj6tvrOO9f3EZoQovT++a5p8/dYBwxCIUa2R2Fr72D8MkF0u43BqlksGV21vpXlvL0kIRQzco5XUcjvI8mU3rWKaNZVpgg2nYGIaFWjTRNJmqqI+Tx8cJBj24ghpG2kLT5HLkSWBbNrpu4nZKSM+JSPlZ9VgBScKyXlqyF0JCVSQSGZ0vfOEc89MWDqdGsQCFvEDXQQgFhIIkFPSiBLaEwyWDLVPI20gILMNGCIEsK8sTvkYqYZHPGiiaC5FVec1bevnUl67D43fRd2yRe+/ZRSpZxB9yI3CTzzrRS2WOZ9sWiqqw+/FhvvyZXfSdmCyHWtEof/aShFEysU0bYZXnVEWRcWgKruUwLOgmO54cZG4qjaYqL+ofEKK8Lti2AEle5nnSs+A9y+kkJF46P7KFhM+rcctNdYSjGoZuY5gyDpeGN+BGUhRsIWMjoagSkiQwTRlkDWHJXH1jgC98bzXXvqqWhbkcesmgUDBJxEtkUkUKBRnddHFozzwP/fQCpaKEP+Rh63WdyLLANMEwPMiyG9u2yWV1inmTYl4nEnOz+YpWmlqjmMujrFQyyyumzPJz5XuYnMtwon+WHXuHmRpP4HKodLdXEgg4ly1n4kX3Xs7TBTZi+a/iWUlK1wFbwqkpl9KPFyrMpZLF/LTJ3X/Wy/79cU4dTvLB/3OKQFSjqtbN2/5oBYGAhmVJ+P1OZFUmmTBBUgkEVHwVPjquqEeYUaKVFRQKNtGYl8nRJdKJHLbtRZHcHNg5xSP3D3HbG1Jcf1s321/ZAQLGR2YpFDVcXpV3/8VlXBxKUchZCNvG4VTx+RVKpRKlooVllcEVAhzLC4Fp24DEY08MkpvJ4VAVZCEwCgbbr2lnciZNIpknqrpewHHLw8mybGzLukSS1We4TDFngynh8Wko6kuttAJNU3jgh+P0rg2za+8UZkpi0TYYHyxxIL3A9Tc0EN3kxtAF0YgLt1djZrwEJZn2zhD/8b0Rrngij9vnZ9NWP4kFnanRBGfPTXPxwiJX3dBIsSCjqg4CASdPPTLI1GiSrde109IewTZNHrxvhJXr6qhpCBOrDJFN66STRSZGFhm/uMT4aIKO7kp03SSRzKMg8PmcWKYNliBbMshndPxOJ4pTxjIshgfj1DQG2bV/CI9QkSUuCQRCSCiyjKxASbcwjWcbptQyl4FMxkCUBP6AhtNZZuQvkp2Vci/FzGSB+jo/5w/mMC2LWJXGXe/spL7Fi14CYUnEom6q6j1cOJ+huGjRuybK1z4/wEfe8xSxSg9CPFMBsyjkDUxdcP9953j0gWFSiwUcTgVFVbhwboHZqUzZhGjZZLI6D//0Am6PA1kW5a4hIWHqFoWiiRA2kaiHbE4nvpDD7VLxhVzoJRPDtFCQ2LKulpFzC2TTZf7oCzjJ5Irk0zo1Hh+GKGc/ZW1D4HAoKIpMIa9jGnY5sxCgimWVOJW0yOUEobADr18jtWCgas9ZPJ5RmitcBMMe7lpfzdhQjpYmL+/7YA/RKheFvIVlSFg2eP0a3Wsq2PvAMMODOTpXx1i9sYLDu2aIz+WwrPKHI0sSsiKhajKJeI6FOYGqysuNLzZOt0qpZFAoGEiArMrljqCl3HIGwCWybNuCSMyNz6+xkMixGM9TH/Xi8znQS2VtD9umqztGU1OIc2fjjA4nWLuxHq9foyLmpZgy0DRlOWwlhLBwuFQUWSJfMDANE6csIwC53IYkkUqUSC6ahELlThxzmUXznDyuVLRoafchKRIP/3yEtRtjVDS7qGz0sbRQQi+BJaRyQdqCy66qJpu3OLx7AVVT2X5jE7JS1socDhlNk1GWe5CEKK+eTqf6PM1M2GWiqqoSslqWuSQJVK38elUtPxSl3LBS2xBElgVjUymMjEFdYxBFK2cqllUWBbLZEqoikLwKwUoPk1NJpseThGMecobJc6d8YQvcHhVZFmSyJWxLPCsclBUViWzaYm66hMOvUdPgxnxB2NrLN5eI64xNZPj6t/pxSU6GL6TJLRr4vA78fueyRVUinzdZu7aSpu4IOx8aY3q0wKattazdXEU2oyPL0oua7sQzDXvipYVQXnTus683DJtwxE1NrZdkpsDIaJKgW6O+JYKhm1jLHExVykTDsgTTM2l8HgeHTk0wP5cjmS7iUF5sL/MHyu75ZLIEz2nVk8tDvjyXjQ3nQVVp7Qgilln084UBmbnZPF6ng3e8ZSWxCjfZrOB0X5rpBZNfPj7NoUOLOB1OSiVBMKBx82tXcH4wwY6fj+N2O7jrHWvw+TUMQ7zkqv5yDiHKQdLWHUFV4PxYkux8kebWCJGYm2JBR0ZiPlFgYDhOIlkkniqSTpcIep30rqggFHWTTBZwqQq2eIaMCBRVJhh0oRs2iWQBRXr2M1zOMMo3ceFcBgxo7w7hcr/YZi/J5SrY6SMLvPU9q1lIFDl3Jsm995wkVzRJzhdpbvaz8jvXo6gK2bTB9Tc1s+PnI/zk2330bqyhY1WUP3jvev71C4dwyWqZBrxcO79UZqV6yaJzVYxY1MXsUo5z5xeJeZx0rq7GMssirViWoQpTBbw+FaHKWAUT27LZuKGep09OYJUEqlPCFMsrqi1wulR8fgfZvE42WUKR5UtMb1kMtdEcMsPn0qQXdFo7AlTXetCfYzNQlLI6rKoKfccX+fxfH8ShSUjCJjldwKFL1FZ4mZ/K8cjPLuB2l7MAn1flre9ZSzJt8I17jzA3V2LrDS285d3r0UsmpmH/Wl64F5uRynzC0E3auiM0NgfIF0oc6ptDzdr0rK4hWlEedcIWlHSTCq8Lt0NFFjJSUYBeblfdfWiUobNJgrITsbyIldUmCIZcuDwKS4k8hayOqjyrrperZ+IZz7HO+i2VtHQFuDCQ5tzpBG6vihAS6VTZi+L1K5gmzM1kaW2PcOW2JiYm06RSpXIyDWy7oYmG5hCmKSgVbJpbw1iSzBP3D7K4mGfl+hq6eiqJVfkZGoiTThbRNAX5V4Txc5ubTcNG0RS6VlfQ2OLH0E329c2SnijQs6KCdZfXl1dY28a0BLZpUV3tpahbpBNFnE6V9q4oLp/C0ROzNIY8+ENlUi9sG0VVsCybprYwFRUeBi8mSczmcajypbC9VHpUFIlsxqSq1sPaK6sxCzYHds2g62AaJlddG+QT/7iO1s4Kdv5iEq/PQc+aato7I1TWe+k7N4+sC973kU1sv6mFbEZHIGEL0EsWK9dUk8oYPPnAIFOzWVZ0V9HVXUF7T+Wy1J2lkNdBSJdET0mSnwNYuU3LNCxkSaa6zsfKtZVUVZY53d4zMyRGC7TXhdhyTQuSVG5yti0by7AxTRPDMIlWeBibS9PcECEcdaOoMqPjST5yTxPv/3gX02Mmhi5TLBioqkxHTxRJhr6zcSjYyMpLFL0lScIWglLR5qrtNcSqPDy9e4baOoUPfrKFN/5JJ9PDFt+49yzZtIUtbC7bWs+3v3uCscEUazfVEqpy8q4/3sjcXBYuMXMFXbcRtmDtpjryeYu9Dw/RPzBHoNJLS1uU3rXVNLVGcbgcmIaJXrIwDAvTLKdZQpQnbl/ASV1TkK5VlbStCONwyIzOpdh7YprCtE5nU5jLrmnB4ZTLVS4hMK3yMm2YFookMziZoKSDJWzODczjUJw0r9a4/TV1HD1Y4Pa3rGfD5a1MT2TJZYu0d0WZW8ozPJhYNgC8BHhlyUllYS5P99ooHWuiTI7kWL/ZSc/aCCcPlJDwcfRAnEJBJ5suoesW3WurOXN0mu3XrODp45PU1wSoqfXjcGgsZUwW4kUqIm4KBbMM4OZ6PH4HJ/eOs/+pi8wni3gDLhoag3T2VNHVU0VLR4zGljANzWEaW8O0dsTo7KmgoytKQ2MQh1NiejHHkYFZzpyO487LrOqtZsu2JjRHWVFRJZlU3mTHvhGsrIXX6yBvmhw9Pc+qpgomZ5JUhnzEczk+8JcdPPXzBUp6kL4T8yzMlpgaT+LxKESjbgaGlsjGS88L2RcZfWRFopA3kWWZLdtqiUbd/Ns/ned7Xxsjk5K4+XUrWbu5mc6eauKzWc4cn2H16mre9M71BCI+fvj9U8wNp7lseyt7Dk1y72cPcPDRi3R0VxGMutBLNqZp07WqivaeSpJzOY7vHuXI4UmGJ5Ok8yVQZLw+J+Gom2jMSzjqxuPXsCXBUibP+fEljvbNcurUHLmZAk2xIJuubKB3XTWWKFfIJAGpvM6OfRexFy0yiRKJxQIT8znslE1TU4DujhgLySL13RqbV9XyyM9n2XxlC4/87CztnTX0n5qkoSlIwTA5MxDHbUvPq2G/CDyBQFMVpiezrN1URcfKMJOjeQ7unubmO7uRUPnKZ/aCkPF6HExPppgcS3HxQpKGRj9en8b+HWMc2DvO7scuouRscskSDe1h2joqyhKRkCjkDGKVHtZuaaK+KUQpWeLC6TlOHZni5IkpTvZN0zcwR9/5eU6fnePEmWlOnJrmzOl5xoeSiLRFU4WfDRsbWH9FAxXVXgoF/VKYIyCeyDM5mCTgVJFUiWLBws5ZxKJuwjE3/UMLnB9a5E1v6qaqKkpLRx17nrhATV2EmekkuWyRuno/50YTLEzkcGvKi7j7i8yNqiqRSelIiszGrTVU1fg4+OQ4m7a2kVwo8Mv7B7g4tMD8XLpsYzAFU2Plxru73rqOVevrwBZMDC+iKiotnWHuesc6SkUD2y5zJ0WRyeVMLFtQ3xRi5cY6unurqa3y41YU7JxFMVEiv1iglCwhF20CmoPGyiC9PdVs2NJA74ZaqusDCGFRyOtlFdKyMQwbQzfwuVUyeZNMUkdYgooKN21dUeoa/Bw7O8vceJZP3NNBciHPqWM52rtq8Hpd5HNFTh+bZEVHhKJucrJvHpcp81LWUPWlaqBer4Pdj41x7S0t9K6t4OY7Ozm0e5SqGj9uj4rX56BYsDB0G9O0cLlVclmT+ZkiuUIJd8DBja/t5YH7TnL3G7bicCnkFnU0VUG3IJEsUFPpJ5/TSadLIAQ1jX5qG4NsLtnkczr57LIuZ5attaoqo2gyEgLDMCkVTfK5IpZloykyiWwJ0zBxKTKGaSEhaGkOMD2ZpqkyiCfmIL6YIRAIk8vpRP1OotUebrxzBV/85Bk+9Re/ZMPljcxMJolWuHC7ZE4OLaGnLbxODesl5PWXNnSrErmMQTprsPnKWlpWhHnykWHOn4mTzViUihb+gEJ7T4Cb71iBqmkMnY3TtiLMyHiSn9x3jO1bV6CGHIwPL7JqTR0up4KQZL72raM8fN9pJEsQjPjKtQJLYOgWxbxBqWiWVVqHgtMp43CW91ixhUAvGhSLBrpuYtsCy7RQJImR6TQ7do2QnS9RWeVBlgWWBSeHFpCFTEtTmP3Hx/DJGkXLZm4xj0vSePKROVTVwzU3r2R2IsuuRwbxBZ20toVI5gxO9cUJoLxorvsvwRMCnC6NkaElappD9K6pIFrpZcdDQ7zmrire8YEGrr6pnlvf0ENTWwWtndXMjmfZ/cQFLr+ymd7VtfSsrsUQEj/4/hEmB5aoagjx4KODHHnkAgGng5NHJlmKZ1mzsQHDMJd3n5AuVe30goGpW1iGhWHYyEgoSrnlwLbK3NOybCRJYng8SWI8BzpkMjqKU2b/yRmWxvK01QWpbvDg0xwoHoXZTAotLyMjoWoKh/aMU9sQxuFQmBxbomdNBQ5F4tj5OPqiiUuT/9OdRf7r9ikBQ+cXWX95A+1dYUpFm2w6yWWvaKC2oYb/951hvnjPAa64up1cpsT5vjiD/XE6uqtYShRpbQtRFfOzMFvg4sgih58aIep1o2hl53pDU5iuVeUWAAmJVEbnqb3D5DI6wYDzUuEFAcOTSfoH45w4NU0pb1JR4S7770wbW9hMT2VxqjKpZJFMziDgdFIT81BV7yWRKqIbgtG5OP/2rSvo7K7i6b3zZDNFVm2op6rax67HzlHfHCQWdTEyk2F4MEH4PwnXXws8zSGTmCuylCqx4fI6OlfGePKROf7+48cpFWXWbmkFZCqrAvzyZ/3oukGsUuPgUxOcH5jj3OlZbrill/VXNCOwWdlby/RcEr1gYZs2G65opLWjgmy6hMupsvPAKLseOMfSZIoVXTWoWlkhtoTgF4+eZapvAT1tkkuWqGkI4lDLOWjOsBgbT+NCobk9QijiorrGS1Wdn0Mnp5kazZJL6aimgjBVbn79WmrqohQLFms31bF3R9lN1dwaJJnVOXxqnjDac2qLLwO8cviqDA8s4gw4Wb22ip41lYxeSPHkw8MEQ26uvKaN00cneHr3JNu2B/irf+jB5XZz4Wya5GIep0vDH3bx5S89hcOWufamHk6dm8bMmTicKiYCl1sjb9j84sF+oqqGAFrbY3h9GpgWed2i/8wcPlnF4ZIpFk0ASrLN6YF5zp9dQirYrFlXzUImz4nT09SF/aR1nYH+BWoCHiRJRlVkTh5dpP/4PG1dlVTX+Nj9+HlyWYOu3giWbXOgbxYlLXBpCr9K7Pk1+m0lNE3h5NEZ6lojtHdGaO+JcfbUHBfOLtDRU8W+J0dQ1SKf/JdVHNqToLO3gatuaOdc3wIXhxbw+1ysWduAIkts2NKMP+QiPpPEKNnkcwYjQ4scPT5BaiqL162hGxahqAfJoZLLG0wvZLk4uIhHUdCN8jxnmTbZvIWVtxF5ixXtERpaQhRyOtGAh6xucPTELK99dTV3f7iNfbvilIogK+US5OJ8jv1PDmMYNj2rY6iKxNHzcVKTRcIuB6ZtP89w9LKblSVZQrbg6JFJ2lZW0t4Won1lJf0nZpmdzjA/k+S9H2qkob2CmXEHP/z3czg0jRtevYqLQ4scPXARbGjpqORU/xRCN9l2bRer1tcTX8qiyjJN1WGKlsnERBKHrJLPG8QXckxPp5iZSFFI6ehFE5/fSc+qapw+B8Ky6emupLElRKpQZGoijWXIzCRSVNZrhFQ3fq/M69+9ikg4yt4nRmntqOSm21cyMbpEMpWnd30VDlXi9OgS40NpKt1uDCF+JXC/fpv88nZrZt7k2NFp2norWdEeob2nkid+PkhlNbz3U5t58JtTHNo9z+vetplTx2YIBN3YlmDo7CL5bIGhs9Oc75tndGiRxbkM3StrefrICKcPj9O5spqNl7WgaQq1DUG6e6vJZArItkR3RyWxKi9+v4PedbW4vSq79g1jFSwaG4IMjC5w5OkZlJLNusucvON9nfyfd2+msbWKr997ioUZwfZXrSQc9tDUEmX/riHicxlWra/CpcmcnUgyeHaJarcbS/z6hstfe48BIUB1KBRTBkeOTtHaXUHbigjrNtdz5sQCux4c5+bXriWXFzzwg9NcfWMXFwfnePzBIWobVP7uX3p4zZs6EKaL+dk8uUyR8bEkTQ1RulfWEIr6GB6NUyro1NeHCUfdHDh8kcR8nrb2CsIxD3NLOTLJIm63k3DQTSDk5uLEEiMXkmxeHeRDf9PCZdvqeHpXku9/Y4gDOyeQJImzp+PkMyaVNX4e/tkp9JJFz+oKHKpE31iCs2eXqHG6saXfTNH+jTfikhUZvWAiB1Xe9WdXsGldNamkzk++dYL+41Pc8dZN5WLJUpa9T1zE5y/wV19cSbGgMDIksWZjMx94y8OkEzpNrRrFokUuK5EvCqbn0ngUhWDQTVtXDagC2xRYtsmpgWlE3ibsd+P2ytiqIJ00cKoqpazNRz/bwuXbq3nbLUdYjBuYusGK7gou39bC4w+dpVAwCASdhGMOmltDCNvmxPAiF4dS1Ljc2Pwe9lV5pkRoFSwO7htF9bvo6IiydnM9voCHB+47yWD/POlUnutf5eFDn+7EH4rwdx/up/9Emo1XtLDn8RFKhRKf+2o3b3p3O5df3cKaTfWsXlWHQEIvFQhGDNxeg2BIJhR10dVRhVNRWFrM8eFPtbH16noOPBHH7dYo6RYOl4NX3NjDmaMJZqbSrL+sjsu2tTA1kWB8JIE/5KSlPUhdQ4CibnJgYI6ZizlqPJ6XBdzL3kvKtgWaQ0G1BD/88mEuDi9xx+t6ufKaJlo6ojz807P0Hx8lFGnkqUfTJBNF/vADl5NYMpmZziHLMv6gTLgiyP33zXL2dI6W9hgtKyp5zZurGDl3hre9v5qluItc1kU6BS6Pj6nRDH/7l4+j6x4622twugfQdQuPV+Xgrjinj+Z507s3s+6yRYRlc3DPMCNDizS1hahv8uF0yEwt5TnUN4ucsqnxuDH/G9t+vuyNuGxbgAxhn4tDv7zA8PkF7njjGtavquIt71nPwKl6fv7Tcwz2j1IsmLSsuMA1t3TT1lGBadpEq9ygBNj5y9Mce3oOhzJCx8pKXvPmDRSLkE65+fRfnubCQJpiUWfD5Y3c/NrVeL0aB3YlmZvWLvmGFQWKuuDbXz7BlqtaON83y8DpWXx+lXWbawgGHBR1g2MXFhgaTBIWKm63hmFbzy+v/r424nq2GA4et0ZhscjTB8aYTRSorPKzYkWEdZvqaWqPojlkRi8k6Ds2jdfrZPziEhuvrGbrde3MTpbwep2oqkRLe6wsrQ/H2bJ1BY89MMrEaBpZkQiG3VRW+xk4PUMua7LxyjbSiQKzU+nl6pvE/EyGgVPTmKZFe3eYtvayVD8xn2Hf6VniYzmqHC40Vcayfz068nvZuVGSJSQB6ayOM+pky/ZWtl7WRHWFD71kMjmeYuDUDEMD88xOpWnvDrHlFU1EokEcTgfJpQKFXIFTR6cwTYO/+ecbOLh7mvh0oVwCxSI+n2HfjosIZLbf2MGZkxOMDyfx+h0Egk4qa/xUVLnxeTUsy2JyIUf/8CLxqRwh2YnXqSzbzP6X7hmqKDKWbpEu6Hiq3KzZ1MD69fU01QZwqDKpVImZiRQXzi8wPrJIOlXAtsTyLhKwMJ8jWunmhtu6yGZ08hmDZKLIYjzL/GwGo2ThdGtoDplAyEWs0kMo7Mbv11AViVzeYCKeZXBsifhMHq+QCTqdCMRvxOH+ZzZcXa7kq1LZzZQtGkg+lcb2KD29VaxoiRILeXBoMoZuk0oWSS7lSSzmyaSKlEomhbxBLl3Csm0kQHMoON0KXq8Tj0/D5dbwuFU0texqyJdKzC4VGJ9OMTGdJp8w8KHgdzpAppxq8ds/fjfgPadKrUhleTxXMijZNo6Qk4raAA2NIepqAsTCHvxeB05NXpbSy/ZVIQSWXa672nbZS2yYFiXdIl/QSWZKzC/lmY1niS/kySVLqCb4VLVcb5DKXZS/y32gf7fgvcCWKwGWaVPSLYqWjdAkVI+K2+/A53Pi9Tlxu9RlFzuXtjrXdZNi0SSf18t9sHkdPW8hDBuHkHGrKs5lT58lBLb43YL2ewfvUjvSM0LD8hOWJTCtcleiuXzjliQubaAvP9NhKIEiSaiyjKZIKIqMLMllq7+wnycfSb+n+1Fl6ff1Vi/w2z2nVuxUFVwoZc4lPdecv/z7My7NZ76WX2+LcvumhITyP3AbasY0+N9y/KoQkPjfdfx/lcHVbNrwtiAAAAAASUVORK5CYII="></div>
+  <div>
+    <div class="hdr-ttl">KABADDI STATS SHEET</div>
+    <div class="hdr-sub">カバディ スタッツ入力シート</div>
+  </div>
+</div>
+<div class="wrap">
+
+<!-- 試合情報 -->
+<div class="card">
+  <div class="card-title">📋 試合情報</div>
+  <div class="fg">
+    <div class="fl"><label>試合日</label><input type="date" id="matchDate"></div>
+    <div class="fl"><label>大会・イベント名</label><input type="text" id="eventName" placeholder="例：全日本選手権"></div>
+    <div class="fl"><label>自チーム名</label><input type="text" id="teamName" placeholder="例：ジャガーノート"></div>
+    <div class="fl"><label>相手チーム名</label><input type="text" id="oppName" placeholder="例：バビロン"></div>
+    <div class="fl"><label>スコア（自）自動</label><input type="text" id="scoreUs" readonly placeholder="—"></div>
+    <div class="fl"><label>スコア（相手）</label><input type="number" id="scoreOpp" placeholder="0" min="0" oninput="recalcAll()"></div>
+    <div class="fl"><label>勝敗（自動）</label><input type="text" id="result" readonly placeholder="—"></div>
+    <div class="fl"><label>戦番 / ラウンド</label><input type="text" id="round" placeholder="例：1戦目、予選A"></div>
+  </div>
+</div>
+
+<!-- チーム全体 -->
+<div class="card">
+  <div class="card-title">📊 チーム全体スタッツ</div>
+  <div class="ov-grid">
+    <div class="ov-card"><div class="ov-val" id="ovScore">—</div><div class="ov-lbl">スコア（自）</div></div>
+    <div class="ov-card"><div class="ov-val" id="ovAtks">—</div><div class="ov-lbl">総攻撃回数</div></div>
+    <div class="ov-card"><div class="ov-val" id="ovDefSucc">—</div><div class="ov-lbl">総守備成功数</div></div>
+    <div class="ov-card"><div class="ov-val" id="ovAtkRate">—</div><div class="ov-unit">%</div><div class="ov-lbl">攻撃成功率</div></div>
+    <div class="ov-card"><div class="ov-val" id="ovDefRate">—</div><div class="ov-unit">%</div><div class="ov-lbl">守備成功率</div></div>
+  </div>
+</div>
+
+<!-- コメント -->
+
+
+<!-- ハーフ管理 -->
+<div class="card">
+  <div class="card-title">⏱ ハーフタイム管理</div>
+  <div class="half-bar">
+    <button class="half-btn" id="halfBtn" onclick="toggleHalf()">🔔 前半終了を確定する</button>
+    <div class="half-status" id="halfStatus">入力中（ハーフ未分割）</div>
+  </div>
+</div>
+
+<!-- チーム特別得点 -->
+<div class="card">
+  <div class="card-title">🔷 チーム特別得点</div>
+  <div class="fg" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));">
+    <div class="fl"><label>スーパータックル数</label><input type="number" min="0" id="stAll" placeholder="0" oninput="recalcAll()"></div>
+    <div class="fl"><label>相手ミス数</label><input type="number" min="0" id="emAll" placeholder="0" oninput="recalcAll()"></div>
+    <div class="fl"><label>ローナー回数（×2点）</label><input type="number" min="0" id="loAll" placeholder="0" oninput="recalcAll()"></div>
+  </div>
+  <div class="sp-note" id="spNote" style="margin-top:10px;">
+    <span class="h1">前半確定済み</span>　スーパータックル H1=<span id="stSnap">—</span> H2=<span id="stH2d">—</span>　相手ミス H1=<span id="emSnap">—</span> H2=<span id="emH2d">—</span>　ローナー H1=<span id="loSnap">—</span> H2=<span id="loH2d">—</span>
+  </div>
+</div>
+
+<!-- タブ -->
+<div class="tabs">
+  <div class="tab tab-raid active" onclick="switchTab('raid')">
+    <img src="data:image/png;base64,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" style="height:30px;width:30px;object-fit:contain;margin-right:8px;">レイド（攻撃）
+  </div>
+  <div class="tab tab-anti" onclick="switchTab('anti')">
+    <img src="data:image/png;base64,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" style="height:30px;width:30px;object-fit:contain;margin-right:8px;">アンティ（守備）
+  </div>
+</div>
+
+<!-- RAID -->
+<div id="pane-raid" class="tab-pane active">
+<div class="card" style="border-radius:0 12px 12px 12px">
+  <div class="legend">
+    <div class="leg"><div class="leg-dot"></div>入力値</div>
+    <div class="leg"><div class="leg-dot c"></div>自動計算値</div>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr class="cat">
+        <th class="c-gold" colspan="2">POS / 選手名</th>
+        <th class="c-gold" colspan="7">基本入力</th>
+        <th class="c-calc" colspan="9">自動計算値</th>
+        <th class="c-gold" colspan="1">メモ</th>
+        <th colspan="1"></th>
+      </tr>
+      <tr class="col">
+        <th class="in" style="min-width:56px">POS</th>
+        <th class="in" style="min-width:100px">選手名</th>
+        <th class="in" style="min-width:60px">レイド<br>本数</th>
+        <th class="in" style="min-width:60px">生還数</th>
+        <th class="in" style="min-width:60px">攻撃<br>成功数</th>
+        <th class="in" style="min-width:60px">タッチ<br>ポイント</th>
+        <th class="in" style="min-width:60px">ボーナス<br>本数</th>
+        <th class="in" style="min-width:60px">3rd<br>レイド数</th>
+        <th class="in" style="min-width:60px">3rd<br>成功数</th>
+        <th class="ca" style="min-width:62px">捕まった<br>回数</th>
+        <th class="ca" style="min-width:62px">エンプティ<br>レイド数</th>
+        <th class="ca" style="min-width:62px">攻撃<br>総得点</th>
+        <th class="ca" style="min-width:62px">攻撃<br>成功率</th>
+        <th class="ca" style="min-width:62px">攻撃<br>生存率</th>
+        <th class="ca" style="min-width:62px">エンプティ<br>レイド率</th>
+        <th class="ca" style="min-width:62px">ボーナス<br>取得率</th>
+        <th class="ca" style="min-width:62px">3rd<br>成功率</th>
+        <th class="ca" style="min-width:62px">攻撃<br>期待値/回</th>
+        <th class="in" style="min-width:110px"></th>
+        <th style="width:32px"></th>
+      </tr>
+    </thead>
+    <tbody id="raidBody"></tbody>
+  </table>
+  </div>
+  <button class="add-btn" onclick="addRaidRow()">＋ 選手を追加</button>
+</div>
+</div>
+
+<!-- ANTI -->
+<div id="pane-anti" class="tab-pane">
+<div class="card" style="border-radius:0 12px 12px 12px">
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot"></div>入力値</div>
+    <div class="leg"><div class="leg-dot c"></div>自動計算値</div>
+  </div>
+  <button class="toggle-btn" id="techBtn" onclick="toggleTech()">🔬 技別詳細（成功率・構成比）を表示</button>
+  <div class="tbl-wrap">
+  <table id="antiTbl">
+    <thead>
+      <tr class="cat">
+        <th class="c-blue" colspan="2">POS / 選手名</th>
+        <th class="c-blue" colspan="3">基本入力</th>
+        <th class="c-tech" colspan="7">技別成功数（入力）</th>
+        <th class="c-calc" colspan="4">自動計算値</th>
+        <th class="c-calc tech-col" colspan="7">技別成功率（自動）</th>
+        <th class="c-calc tech-col" colspan="7">技別構成比（自動）</th>
+        <th class="c-blue" colspan="1">メモ</th>
+        <th colspan="1"></th>
+      </tr>
+      <tr class="col">
+        <th class="in" style="min-width:56px">POS</th>
+        <th class="in" style="min-width:100px">選手名</th>
+        <th class="in" style="min-width:60px">チャージ<br>回数</th>
+        <th class="in" style="min-width:60px">クリーン数</th>
+        <th class="in" style="min-width:60px">ライン<br>アウト<br>誘発数</th>
+        <th class="in" style="min-width:60px">CHAIN</th>
+        <th class="in" style="min-width:60px">TACKLE</th>
+        <th class="in" style="min-width:60px">DIVE</th>
+        <th class="in" style="min-width:60px">CHASE</th>
+        <th class="in" style="min-width:60px">BACK<br>CATCH</th>
+        <th class="in" style="min-width:60px">COUNTER</th>
+        <th class="in" style="min-width:60px">BLOCK</th>
+        <th class="ca" style="min-width:62px">守備<br>成功数</th>
+        <th class="ca" style="min-width:62px">守備<br>失敗数</th>
+        <th class="ca" style="min-width:62px">守備<br>成功率</th>
+        <th class="ca" style="min-width:62px">守備<br>失敗率</th>
+        <th class="ca tech-col" style="min-width:58px">CHAIN率</th>
+        <th class="ca tech-col" style="min-width:58px">TACKLE率</th>
+        <th class="ca tech-col" style="min-width:58px">DIVE率</th>
+        <th class="ca tech-col" style="min-width:58px">CHASE率</th>
+        <th class="ca tech-col" style="min-width:58px">BACK<br>CATCH率</th>
+        <th class="ca tech-col" style="min-width:58px">COUNTER率</th>
+        <th class="ca tech-col" style="min-width:58px">BLOCK率</th>
+        <th class="ca tech-col" style="min-width:58px">CHAIN比</th>
+        <th class="ca tech-col" style="min-width:58px">TACKLE比</th>
+        <th class="ca tech-col" style="min-width:58px">DIVE比</th>
+        <th class="ca tech-col" style="min-width:58px">CHASE比</th>
+        <th class="ca tech-col" style="min-width:58px">BACK<br>CATCH比</th>
+        <th class="ca tech-col" style="min-width:58px">COUNTER比</th>
+        <th class="ca tech-col" style="min-width:58px">BLOCK比</th>
+        <th class="in" style="min-width:110px"></th>
+        <th style="width:32px"></th>
+      </tr>
+    </thead>
+    <tbody id="antiBody"></tbody>
+  </table>
+  </div>
+  <button class="add-btn" onclick="addAntiRow()">＋ 選手を追加</button>
+</div>
+</div>
+
+<!-- 全体サマリー（常時表示） -->
+<div id="totalSumWrap" class="card" style="display:none">
+  <div class="card-title">📊 試合サマリー（全体）</div>
+  <div id="sumH0"></div>
+</div>
+
+<!-- 前後半サマリー -->
+<div id="sumWrap" style="display:none">
+  <div class="card">
+    <div class="card-title">📈 前後半サマリー</div>
+    <div id="sumH1"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+    <div id="sumH2"></div>
+  </div>
+</div>
+
+
+<!-- コメント -->
+
+
+<!-- アクション -->
+<div class="actions">
+  <button class="btn btn-p" onclick="saveData()">💾 保存する</button>
+  <button class="btn btn-s" onclick="exportAll()">📥 CSV（全体）</button>
+  <button class="btn btn-s" id="csvH1Btn" onclick="exportHalf(1)" disabled>📥 CSV（前半）</button>
+  <button class="btn btn-s" id="csvH2Btn" onclick="exportHalf(2)" disabled>📥 CSV（後半）</button>
+  <button class="btn btn-s" onclick="window.print()">🖨️ 印刷</button>
+  <button class="btn btn-d" onclick="resetAll()">🗑️ リセット</button>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ── Helpers ──
+
+// helper: build td cells from array
+function tds(arr){ return arr.map(v=>'<td>'+v+'</td>').join(''); }
+
+const $ = id => document.getElementById(id);
+const gv = id => { const e=$(id); return e?e.value:''; };
+const sc = (id,v) => { const e=$(id); if(e) e.textContent=v; };
+const nn = v => (v===''||v===null||v===undefined||isNaN(+v))?0:(+v);
+const pct = (n,d) => d>0?(n/d*100).toFixed(1)+'%':'—';
+
+// ── State ──
+let halfOn=false, rSplit=-1, aSplit=-1, stSnap=0, emSnap=0, loSnap=0;
+let techOn=false;
+
+// ── Tabs ──
+function switchTab(t){
+  ['raid','anti'].forEach(x=>{
+    $('pane-'+x).classList.toggle('active',x===t);
+    document.querySelector('.tab-'+x).classList.toggle('active',x===t);
+  });
+}
+
+// ── Tech toggle ──
+function toggleTech(){
+  techOn=!techOn;
+  $('antiTbl').classList.toggle('tech-hidden',!techOn);
+  const b=$('techBtn');
+  b.classList.toggle('on',techOn);
+  b.textContent=techOn?'🔬 技別詳細を隠す':'🔬 技別詳細（成功率・構成比）を表示';
+}
+
+// ── Half management ──
+function toggleHalf(){
+  halfOn=!halfOn;
+  const btn=$('halfBtn');
+  if(halfOn){
+    rSplit=$('raidBody').querySelectorAll('tr:not(.sep)').length;
+    aSplit=$('antiBody').querySelectorAll('tr:not(.sep)').length;
+    stSnap=nn(gv('stAll')); emSnap=nn(gv('emAll')); loSnap=nn(gv('loAll'));
+    btn.classList.add('on'); btn.textContent='🔓 前半確定を解除する';
+    $('halfStatus').innerHTML='<span class="h1">■ 前半確定済み</span> ─ 以降は <span class="h2">後半</span>';
+        $('sumWrap').style.display='block'; $('spNote').style.display='block';
+    applyBadges(); insertSeps(); updateSpNote(); renderSum();
+  } else {
+    rSplit=-1; aSplit=-1; stSnap=0; emSnap=0; loSnap=0;
+    btn.classList.remove('on'); btn.textContent='🔔 前半終了を確定する';
+    $('halfStatus').textContent='入力中（ハーフ未分割）';
+        $('sumWrap').style.display='none'; $('spNote').style.display='none';
+  $('totalSumWrap').style.display='none';
+    clearSeps(); clearBadges();
+  }
+  recalcAll();
+}
+
+function insertSeps(){
+  clearSeps();
+  _insertSep('raidBody',rSplit,21);
+  _insertSep('antiBody',aSplit,32);
+}
+function _insertSep(bid,idx,cols){
+  const body=$(bid), rows=[...body.querySelectorAll('tr:not(.sep)')];
+  if(idx>0&&idx<rows.length){
+    const tr=document.createElement('tr'); tr.className='sep';
+    tr.innerHTML=`<td colspan="${cols}"><span class="lh1">━━ 前半ここまで ━━</span> <span class="lh2">━━ 後半以降 ━━</span></td>`;
+    body.insertBefore(tr,rows[idx]);
+  }
+}
+function clearSeps(){ document.querySelectorAll('tr.sep').forEach(r=>r.remove()); }
+function applyBadges(){
+  _applyBadge('raidBody',rSplit); _applyBadge('antiBody',aSplit);
+}
+function _applyBadge(bid,idx){
+  [...$(bid).querySelectorAll('tr:not(.sep)')].forEach((tr,i)=>{
+    const td=tr.querySelector('td:nth-child(2)'); if(!td) return;
+    const old=td.querySelector('.hb'); if(old) old.remove();
+    const b=document.createElement('span');
+    b.className=i<idx?'hb h1':'hb h2'; b.textContent=i<idx?'前半':'後半';
+    td.insertBefore(b,td.firstChild);
+  });
+}
+function clearBadges(){ document.querySelectorAll('.hb').forEach(b=>b.remove()); }
+function updateSpNote(){
+  const st=nn(gv('stAll')),em=nn(gv('emAll')),lo=nn(gv('loAll'));
+  sc('stSnap',stSnap); sc('stH2d',Math.max(0,st-stSnap));
+  sc('emSnap',emSnap); sc('emH2d',Math.max(0,em-emSnap));
+  sc('loSnap',loSnap); sc('loH2d',Math.max(0,lo-loSnap));
+}
+
+// ── RAID rows ──
+let rc=0;
+function addRaidRow(d){
+  d=d||{};
+  const i=rc++;
+  const tr=document.createElement('tr');
+  tr.id='rr'+i;
+  const POS_OPTS='<option value="">—</option><option value="R">R</option><option value="D">D</option><option value="A">A</option>';
+  tr.innerHTML=
+    '<td><select class="cell" onchange="recalcAll()">'+POS_OPTS+'</select></td>'+
+    '<td><input class="cell nm" type="text" placeholder="選手名"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="rN'+i+'" oninput="calcRaid('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="rRet'+i+'" oninput="calcRaid('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="rS'+i+'" oninput="calcRaid('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="rTP'+i+'" oninput="calcRaid('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="rB'+i+'" oninput="calcRaid('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="r3N'+i+'" oninput="calcRaid('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="r3S'+i+'" oninput="calcRaid('+i+')"></td>'+
+    '<td class="cc" id="rCaught'+i+'">—</td>'+
+    '<td class="cc" id="rEmpty'+i+'">—</td>'+
+    '<td class="cc pos" id="rPts'+i+'">—</td>'+
+    '<td class="cc" id="rSuccR'+i+'">—</td>'+
+    '<td class="cc" id="rSurvR'+i+'">—</td>'+
+    '<td class="cc" id="rEmptyR'+i+'">—</td>'+
+    '<td class="cc" id="rBonusR'+i+'">—</td>'+
+    '<td class="cc" id="r3SR'+i+'">—</td>'+
+    '<td class="cc pos" id="rEV'+i+'">—</td>'+
+    '<td><input class="cell memo" type="text" placeholder="メモ"></td>'+
+    '<td><button class="del-btn" onclick="delRow(\'rr'+i+'\')">✕</button></td>';
+  $('raidBody').appendChild(tr);
+  if(d.pos) tr.querySelector('select').value=d.pos;
+  const inputs=tr.querySelectorAll('input');
+  const vals=[d.name,d.raids,d.ret,d.succ,d.tp,d.bonus,d.thirdN,d.thirdS,d.note];
+  inputs.forEach((el,idx)=>{ if(vals[idx]!==undefined&&vals[idx]!=='') el.value=vals[idx]; });
+  if(d.raids) calcRaid(i);
+  if(halfOn){
+    const td=tr.querySelector('td:nth-child(2)');
+    const b=document.createElement('span'); b.className='hb h2'; b.textContent='後半';
+    td.insertBefore(b,td.firstChild);
+    renderSum();
+  }
+}
+
+function calcRaid(i){
+  const N=nn(gv('rN'+i)), Ret=nn(gv('rRet'+i)), S=nn(gv('rS'+i));
+  const TP=nn(gv('rTP'+i)), B=nn(gv('rB'+i));
+  const t3N=nn(gv('r3N'+i)), t3S=nn(gv('r3S'+i));
+  const caught=N>0?Math.max(0,N-Ret):'—';
+  const empty=Ret>0?Math.max(0,Ret-S):'—';
+  const pts=TP+B;
+  sc('rCaught'+i, caught);
+  sc('rEmpty'+i,  empty);
+  sc('rPts'+i,    N>0?pts:'—');
+  const nonEmpty=N-(typeof empty==='number'?empty:0);
+  sc('rSuccR'+i,  pct(S,nonEmpty));
+  sc('rSurvR'+i,  pct(Ret,N));
+  sc('rEmptyR'+i, typeof empty==='number'?pct(empty,N):'—');
+  sc('rBonusR'+i, pct(B,N));
+  sc('r3SR'+i,    pct(t3S,t3N));
+  sc('rEV'+i,     N>0?(pts/N).toFixed(2):'—');
+  recalcAll();
+}
+
+// ── ANTI rows ──
+let ac=0;
+const TECHS=['chain','tackle','dive','chase','bcatch','counter','block'];
+function addAntiRow(d){
+  d=d||{};
+  const i=ac++;
+  const tr=document.createElement('tr');
+  tr.id='ar'+i;
+  const POS_OPTS='<option value="">—</option><option value="R">R</option><option value="D">D</option><option value="A">A</option>';
+  const techInp=TECHS.map(t=>'<td><input class="cell" type="number" min="0" placeholder="0" id="a'+t+i+'" oninput="calcAnti('+i+')"></td>').join('');
+  const techRate=TECHS.map(t=>'<td class="cc tech-col" id="ar'+t+i+'">—</td>').join('');
+  const techRatio=TECHS.map(t=>'<td class="cc tech-col" id="aq'+t+i+'">—</td>').join('');
+  tr.innerHTML=
+    '<td><select class="cell" onchange="recalcAll()">'+POS_OPTS+'</select></td>'+
+    '<td><input class="cell nm" type="text" placeholder="選手名"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="aCh'+i+'" oninput="calcAnti('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="aCl'+i+'" oninput="calcAnti('+i+')"></td>'+
+    '<td><input class="cell" type="number" min="0" placeholder="0" id="aLo'+i+'" oninput="calcAnti('+i+')"></td>'+
+    techInp+
+    '<td class="cc pos" id="aDS'+i+'">—</td>'+
+    '<td class="cc neg" id="aDF'+i+'">—</td>'+
+    '<td class="cc" id="aDSR'+i+'">—</td>'+
+    '<td class="cc neg" id="aDFR'+i+'">—</td>'+
+    techRate+techRatio+
+    '<td><input class="cell memo" type="text" placeholder="メモ"></td>'+
+    '<td><button class="del-btn" onclick="delRow(\'ar'+i+'\')">✕</button></td>';
+  $('antiBody').appendChild(tr);
+  if(d.pos) tr.querySelector('select').value=d.pos;
+  const numIds=['aCh'+i,'aCl'+i,'aLo'+i,...TECHS.map(t=>'a'+t+i)];
+  const numVals=[d.charge,d.clean,d.lineout,...TECHS.map(t=>d[t])];
+  numIds.forEach((id,idx)=>{ const el=$(id); if(el&&numVals[idx]!==undefined&&numVals[idx]!=='') el.value=numVals[idx]; });
+  const nameEl=tr.querySelectorAll('input')[0]; if(d.name) nameEl.value=d.name;
+  const memoEl=tr.querySelectorAll('input')[tr.querySelectorAll('input').length-1]; if(d.note) memoEl.value=d.note;
+  if(d.charge) calcAnti(i);
+  if(halfOn){
+    const td=tr.querySelector('td:nth-child(2)');
+    const b=document.createElement('span'); b.className='hb h2'; b.textContent='後半';
+    td.insertBefore(b,td.firstChild);
+    renderSum();
+  }
+}
+
+function calcAnti(i){
+  const Ch=nn(gv('aCh'+i)), Cl=nn(gv('aCl'+i)), Lo=nn(gv('aLo'+i));
+  const tv=TECHS.map(t=>nn(gv('a'+t+i)));
+  const DS=tv.reduce((a,b)=>a+b,0);
+  const DF=Ch>0?Math.max(0,Ch-DS-Cl-Lo):'—';
+  sc('aDS'+i, Ch>0?DS:'—');
+  sc('aDF'+i, DF);
+  sc('aDSR'+i, pct(DS,Ch));
+  sc('aDFR'+i, typeof DF==='number'?pct(DF,Ch):'—');
+  TECHS.forEach((t,idx)=>{
+    sc('ar'+t+i, pct(tv[idx],Ch));
+    sc('aq'+t+i, DS>0?pct(tv[idx],DS):'—');
+  });
+  recalcAll();
+}
+
+function delRow(id){ const e=$(id); if(e){ e.remove(); recalcAll(); if(halfOn) renderSum(); } }
+
+// ── Data getters ──
+function getRaid(tr){
+  const sel=tr.querySelector('select');
+  const inp=[...tr.querySelectorAll('input')];
+  return{
+    pos:sel?sel.value:'',
+    name:inp[0]?inp[0].value:'',
+    raids:inp[1]?inp[1].value:'', ret:inp[2]?inp[2].value:'',
+    succ:inp[3]?inp[3].value:'', tp:inp[4]?inp[4].value:'',
+    bonus:inp[5]?inp[5].value:'', thirdN:inp[6]?inp[6].value:'',
+    thirdS:inp[7]?inp[7].value:'', note:inp[8]?inp[8].value:''
+  };
+}
+function getAnti(tr){
+  const sel=tr.querySelector('select');
+  const inp=[...tr.querySelectorAll('input')];
+  return{
+    pos:sel?sel.value:'',
+    name:inp[0]?inp[0].value:'',
+    charge:inp[1]?inp[1].value:'', clean:inp[2]?inp[2].value:'',
+    lineout:inp[3]?inp[3].value:'',
+    chain:inp[4]?inp[4].value:'', tackle:inp[5]?inp[5].value:'',
+    dive:inp[6]?inp[6].value:'', chase:inp[7]?inp[7].value:'',
+    bcatch:inp[8]?inp[8].value:'', counter:inp[9]?inp[9].value:'',
+    block:inp[10]?inp[10].value:'',
+    note:inp[11]?inp[11].value:''
+  };
+}
+function getHalfRows(bid,half){
+  const rows=[...($(bid).querySelectorAll('tr:not(.sep)'))];
+  const si=bid==='raidBody'?rSplit:aSplit;
+  return half===1?rows.slice(0,si):rows.slice(si);
+}
+
+
+function renderTotal(){
+  const el=$('sumH0'); if(!el) return;
+  const rRows=[...$('raidBody').querySelectorAll('tr:not(.sep)')];
+  const aRows=[...$('antiBody').querySelectorAll('tr:not(.sep)')];
+  const st=nn(gv('stAll')),em=nn(gv('emAll')),lo=nn(gv('loAll'));
+
+  // Aggregate raid by player name+pos
+  const rMap={}, rOrder=[];
+  rRows.forEach(tr=>{
+    const d=getRaid(tr);
+    const key=(d.pos||'')+'|'+(d.name||'');
+    if(!rMap[key]){ rMap[key]={pos:d.pos,name:d.name,N:0,Ret:0,S:0,TP:0,B:0,t3N:0,t3S:0}; rOrder.push(key); }
+    const r=rMap[key];
+    r.N+=nn(d.raids);r.Ret+=nn(d.ret);r.S+=nn(d.succ);r.TP+=nn(d.tp);r.B+=nn(d.bonus);r.t3N+=nn(d.thirdN);r.t3S+=nn(d.thirdS);
+  });
+
+  // Aggregate anti by player name+pos
+  const aMap={}, aOrder=[];
+  aRows.forEach(tr=>{
+    const d=getAnti(tr);
+    const key=(d.pos||'')+'|'+(d.name||'');
+    if(!aMap[key]){ aMap[key]={pos:d.pos,name:d.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)}; aOrder.push(key); }
+    const a=aMap[key];
+    a.Ch+=nn(d.charge);a.Cl+=nn(d.clean);a.Lo+=nn(d.lineout);
+    TECHS.forEach((t,i)=>a.tv[i]+=nn(d[t]));
+  });
+
+  // Totals
+  const rr=raidAgg(rRows), aa=antiAgg(aRows);
+  const score=rr.pts+st+em+(lo*2)+aa.DS;
+  const caught=rr.N>0?Math.max(0,rr.N-rr.Ret):0;
+  const empty=rr.Ret>0?Math.max(0,rr.Ret-rr.S):0;
+  const nonEmp=rr.N-empty;
+
+  const rHtml=rOrder.map(key=>{
+    const r=rMap[key];
+    const ca=r.N>0?Math.max(0,r.N-r.Ret):'—';
+    const em2=r.Ret>0?Math.max(0,r.Ret-r.S):'—';
+    const pts=r.TP+r.B;
+    const ne=r.N-(typeof em2==='number'?em2:0);
+    return `<tr><td>${r.pos||'—'}</td><td>${r.name||'—'}</td>
+      <td>${r.N}</td><td>${r.Ret}</td><td>${r.S}</td><td>${r.TP}</td><td>${r.B}</td><td>${r.t3N}</td><td>${r.t3S}</td>
+      <td class="cv">${ca}</td><td class="cv">${em2}</td><td class="cp">${r.N>0?pts:'—'}</td>
+      <td class="cv">${pct(r.S,ne)}</td><td class="cv">${pct(r.Ret,r.N)}</td>
+      <td class="cv">${typeof em2==='number'?pct(em2,r.N):'—'}</td>
+      <td class="cv">${pct(r.B,r.N)}</td><td class="cv">${pct(r.t3S,r.t3N)}</td>
+      <td class="cp">${r.N>0?(pts/r.N).toFixed(2):'—'}</td></tr>`;
+  }).join('');
+
+  const aHtml=aOrder.map(key=>{
+    const a=aMap[key];
+    const DS2=a.tv.reduce((x,y)=>x+y,0);
+    const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'—';
+    return `<tr><td>${a.pos||'—'}</td><td>${a.name||'—'}</td>
+      <td>${a.Ch}</td><td>${a.Cl}</td><td>${a.Lo}</td>
+      ${tds(a.tv)}
+      <td class="cp">${a.Ch>0?DS2:'—'}</td><td class="cv" style="color:var(--red)">${DF2}</td>
+      <td class="cv">${pct(DS2,a.Ch)}</td><td class="cv" style="color:var(--red)">${typeof DF2==='number'?pct(DF2,a.Ch):'—'}</td></tr>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="sum-ov">
+      <div class="sum-card"><div class="sv" style="color:var(--gold)">${score}</div><div class="sl">スコア（全体）</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--calc)">${rr.N>0?pct(rr.S,nonEmp):'—'}</div><div class="sl">攻撃成功率</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--calc)">${aa.Ch>0?(aa.DS/aa.Ch*100).toFixed(1)+'%':'—'}</div><div class="sl">守備成功率</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--green)">${aa.DS}</div><div class="sl">総守備成功数</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--green)">${st}</div><div class="sl">スーパータックル</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--green)">${em}</div><div class="sl">相手ミス</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--gold)">${lo}×2=${lo*2}</div><div class="sl">ローナー</div></div>
+    </div>
+    <div class="sec-lbl r">⚔️ レイド（選手別集計）</div>
+    <div class="tbl-wrap"><table class="sum-tbl"><thead><tr>
+      <th class="in">POS</th><th class="in">選手名</th>
+      <th class="in">レイド数</th><th class="in">生還数</th><th class="in">成功数</th><th class="in">タッチP</th><th class="in">ボーナス</th><th class="in">3rd数</th><th class="in">3rd成功</th>
+      <th class="ca">捕まった</th><th class="ca">エンプティ</th><th class="ca">総得点</th>
+      <th class="ca">成功率</th><th class="ca">生存率</th><th class="ca">エンプティ率</th><th class="ca">ボーナス率</th><th class="ca">3rd成功率</th><th class="ca">期待値/回</th>
+    </tr></thead><tbody>
+      ${rHtml}
+      <tr class="tot"><td></td><td>合計</td>
+        <td>${rr.N}</td><td>${rr.Ret}</td><td>${rr.S}</td><td>${rr.TP}</td><td>${rr.B}</td><td>${rr.t3N}</td><td>${rr.t3S}</td>
+        <td class="cv">${caught}</td><td class="cv">${empty}</td><td class="cp">${rr.pts}</td>
+        <td class="cv">${pct(rr.S,nonEmp)}</td><td class="cv">${pct(rr.Ret,rr.N)}</td>
+        <td class="cv">${rr.N>0?pct(empty,rr.N):'—'}</td>
+        <td class="cv">${pct(rr.B,rr.N)}</td><td class="cv">${pct(rr.t3S,rr.t3N)}</td>
+        <td class="cp">${rr.N>0?(rr.pts/rr.N).toFixed(2):'—'}</td>
+      </tr>
+    </tbody></table></div>
+    <div class="sec-lbl a">🛡️ アンティ（選手別集計）</div>
+    <div class="tbl-wrap"><table class="sum-tbl"><thead><tr>
+      <th class="in">POS</th><th class="in">選手名</th>
+      <th class="in">チャージ</th><th class="in">クリーン</th><th class="in">ラインアウト</th>
+      <th class="in">CHAIN</th><th class="in">TACKLE</th><th class="in">DIVE</th><th class="in">CHASE</th><th class="in">BACK CATCH</th><th class="in">COUNTER</th><th class="in">BLOCK</th>
+      <th class="ca">守備成功数</th><th class="ca">守備失敗数</th><th class="ca">守備成功率</th><th class="ca">守備失敗率</th>
+    </tr></thead><tbody>
+      ${aHtml}
+      <tr class="tot"><td></td><td>合計</td>
+        <td>${aa.Ch}</td><td>${aa.Cl}</td><td>${aa.Lo}</td>
+        ${tds(aa.tv)}
+        <td class="cp">${aa.DS}</td><td class="cv" style="color:var(--red)">${aa.DF}</td>
+        <td class="cv">${pct(aa.DS,aa.Ch)}</td><td class="cv" style="color:var(--red)">${aa.Ch>0?pct(aa.DF,aa.Ch):'—'}</td>
+      </tr>
+    </tbody></table></div>`;
+  $('totalSumWrap').style.display='block';
+}
+
+// ── Recalc all ──
+function recalcAll(){
+  let rN=0,rS=0,rPts=0;
+  $('raidBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
+    const d=getRaid(tr);
+    rN+=nn(d.raids); rS+=nn(d.succ); rPts+=nn(d.tp)+nn(d.bonus);
+  });
+  let aCh=0,aDS=0;
+  $('antiBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
+    const d=getAnti(tr);
+    aCh+=nn(d.charge);
+    aDS+=TECHS.reduce((s,t,i)=>s+nn(d[t]),0);
+  });
+  const st=nn(gv('stAll')),em=nn(gv('emAll')),lo=nn(gv('loAll'));
+  const score=rPts+st+em+(lo*2)+aDS;
+  sc('ovScore',score); sc('ovAtks',rN||'—'); sc('ovDefSucc',aDS||'—');
+  // 攻撃成功率の分母=非エンプティレイド数
+  let rNonEmpty=0;
+  $('raidBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
+    const d=getRaid(tr);
+    const N2=nn(d.raids),Ret2=nn(d.ret),S2=nn(d.succ);
+    const emp2=Ret2>0?Math.max(0,Ret2-S2):0;
+    rNonEmpty+=N2-emp2;
+  });
+  sc('ovAtkRate',rNonEmpty>0?(rS/rNonEmpty*100).toFixed(1):'—');
+  sc('ovDefRate',aCh>0?(aDS/aCh*100).toFixed(1):'—');
+  $('scoreUs').value=score;
+  const opp=gv('scoreOpp');
+  $('result').value=opp!==''?(score>nn(opp)?'勝利':score<nn(opp)?'敗北':'引き分け'):'';
+  renderTotal();
+  if(halfOn){ updateSpNote(); renderSum(); }
+}
+
+// ── Summary ──
+function renderSum(){ renderHalf(1,$('sumH1')); renderHalf(2,$('sumH2')); }
+function raidAgg(rows){
+  let N=0,Ret=0,S=0,TP=0,B=0,t3N=0,t3S=0;
+  rows.forEach(tr=>{ const d=getRaid(tr); N+=nn(d.raids);Ret+=nn(d.ret);S+=nn(d.succ);TP+=nn(d.tp);B+=nn(d.bonus);t3N+=nn(d.thirdN);t3S+=nn(d.thirdS); });
+  return{N,Ret,S,TP,B,t3N,t3S,pts:TP+B};
+}
+function antiAgg(rows){
+  let Ch=0,Cl=0,Lo=0,DS=0; const tv=TECHS.map(()=>0);
+  rows.forEach(tr=>{ const d=getAnti(tr); Ch+=nn(d.charge);Cl+=nn(d.clean);Lo+=nn(d.lineout);
+    TECHS.forEach((t,i)=>{ const v=nn(d[t]);tv[i]+=v;DS+=v; }); });
+  return{Ch,Cl,Lo,DS,DF:Ch>0?Math.max(0,Ch-DS-Cl-Lo):0,tv};
+}
+function renderHalf(half,el){
+  const lbl=half===1?'前半':'後半', cls=half===1?'h1':'h2';
+  const st=half===1?stSnap:Math.max(0,nn(gv('stAll'))-stSnap);
+  const em=half===1?emSnap:Math.max(0,nn(gv('emAll'))-emSnap);
+  const lo=half===1?loSnap:Math.max(0,nn(gv('loAll'))-loSnap);
+
+  // ── Aggregate RAID by player ──
+  const rMap={}, rOrder=[];
+  getHalfRows('raidBody',half).forEach(tr=>{
+    const d=getRaid(tr);
+    const key=(d.pos||'')+'|'+(d.name||'');
+    if(!rMap[key]){rMap[key]={pos:d.pos,name:d.name,N:0,Ret:0,S:0,TP:0,B:0,t3N:0,t3S:0};rOrder.push(key);}
+    const r=rMap[key];
+    r.N+=nn(d.raids);r.Ret+=nn(d.ret);r.S+=nn(d.succ);
+    r.TP+=nn(d.tp);r.B+=nn(d.bonus);r.t3N+=nn(d.thirdN);r.t3S+=nn(d.thirdS);
+  });
+  // Compute totals from aggregated data
+  let rtN=0,rtRet=0,rtS=0,rtTP=0,rtB=0,rt3N=0,rt3S=0;
+  rOrder.forEach(k=>{const r=rMap[k];rtN+=r.N;rtRet+=r.Ret;rtS+=r.S;rtTP+=r.TP;rtB+=r.B;rt3N+=r.t3N;rt3S+=r.t3S;});
+  const rtPts=rtTP+rtB;
+  const rtCaught=rtN>0?Math.max(0,rtN-rtRet):0;
+  const rtEmpty=rtRet>0?Math.max(0,rtRet-rtS):0;
+  const rtNonEmp=rtN-rtEmpty;
+
+  // ── Aggregate ANTI by player ──
+  const aMap={}, aOrder=[];
+  getHalfRows('antiBody',half).forEach(tr=>{
+    const d=getAnti(tr);
+    const key=(d.pos||'')+'|'+(d.name||'');
+    if(!aMap[key]){aMap[key]={pos:d.pos,name:d.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)};aOrder.push(key);}
+    const a=aMap[key];
+    a.Ch+=nn(d.charge);a.Cl+=nn(d.clean);a.Lo+=nn(d.lineout);
+    TECHS.forEach((t,i)=>a.tv[i]+=nn(d[t]));
+  });
+  // Compute totals from aggregated data
+  let atCh=0,atCl=0,atLo=0,atDS=0;
+  const atTv=TECHS.map(()=>0);
+  aOrder.forEach(k=>{
+    const a=aMap[k];
+    atCh+=a.Ch;atCl+=a.Cl;atLo+=a.Lo;
+    a.tv.forEach((v,i)=>{atTv[i]+=v;atDS+=v;});
+  });
+  const atDF=atCh>0?Math.max(0,atCh-atDS-atCl-atLo):0;
+
+  const score=rtPts+st+em+(lo*2)+atDS;
+
+  // ── Build row HTML ──
+  const rRows=rOrder.map(k=>{
+    const r=rMap[k];
+    const ca=r.N>0?Math.max(0,r.N-r.Ret):'—';
+    const empty=r.Ret>0?Math.max(0,r.Ret-r.S):'—';
+    const pts=r.TP+r.B;
+    const ne=r.N-(typeof empty==='number'?empty:0);
+    return `<tr>
+      <td>${r.pos||'—'}</td><td>${r.name||'—'}</td>
+      <td>${r.N}</td><td>${r.Ret}</td><td>${r.S}</td><td>${r.TP}</td><td>${r.B}</td><td>${r.t3N}</td><td>${r.t3S}</td>
+      <td class="cv">${ca}</td><td class="cv">${empty}</td><td class="cp">${r.N>0?pts:'—'}</td>
+      <td class="cv">${pct(r.S,ne)}</td><td class="cv">${pct(r.Ret,r.N)}</td>
+      <td class="cv">${typeof empty==='number'?pct(empty,r.N):'—'}</td>
+      <td class="cv">${pct(r.B,r.N)}</td><td class="cv">${pct(r.t3S,r.t3N)}</td>
+      <td class="cp">${r.N>0?(pts/r.N).toFixed(2):'—'}</td></tr>`;
+  }).join('');
+
+  const aRows=aOrder.map(k=>{
+    const a=aMap[k];
+    const DS2=a.tv.reduce((x,y)=>x+y,0);
+    const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'—';
+    return `<tr>
+      <td>${a.pos||'—'}</td><td>${a.name||'—'}</td>
+      <td>${a.Ch}</td><td>${a.Cl}</td><td>${a.Lo}</td>
+      ${tds(a.tv)}
+      <td class="cp">${a.Ch>0?DS2:'—'}</td>
+      <td class="cv" style="color:var(--red)">${DF2}</td>
+      <td class="cv">${pct(DS2,a.Ch)}</td>
+      <td class="cv" style="color:var(--red)">${typeof DF2==='number'?pct(DF2,a.Ch):'—'}</td></tr>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="sum-title ${cls}">【${lbl}】</div>
+    <div class="sum-ov">
+      <div class="sum-card"><div class="sv" style="color:var(--gold)">${score}</div><div class="sl">スコア（${lbl}）</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--calc)">${rtNonEmp>0?pct(rtS,rtNonEmp):'—'}</div><div class="sl">攻撃成功率</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--calc)">${atCh>0?(atDS/atCh*100).toFixed(1)+'%':'—'}</div><div class="sl">守備成功率</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--green)">${atDS}</div><div class="sl">総守備成功数</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--green)">${st}</div><div class="sl">スーパータックル</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--green)">${em}</div><div class="sl">相手ミス</div></div>
+      <div class="sum-card"><div class="sv" style="color:var(--gold)">${lo}×2=${lo*2}</div><div class="sl">ローナー</div></div>
+    </div>
+    <div class="sec-lbl r">⚔️ レイド（${lbl}）</div>
+    <div class="tbl-wrap"><table class="sum-tbl"><thead><tr>
+      <th class="in">POS</th><th class="in">選手名</th>
+      <th class="in">レイド数</th><th class="in">生還数</th><th class="in">成功数</th><th class="in">タッチP</th><th class="in">ボーナス</th><th class="in">3rd数</th><th class="in">3rd成功</th>
+      <th class="ca">捕まった</th><th class="ca">エンプティ</th><th class="ca">総得点</th>
+      <th class="ca">成功率</th><th class="ca">生存率</th><th class="ca">エンプティ率</th><th class="ca">ボーナス率</th><th class="ca">3rd成功率</th><th class="ca">期待値/回</th>
+    </tr></thead><tbody>
+      ${rRows}
+      <tr class="tot">
+        <td></td><td>合計</td>
+        <td>${rtN}</td><td>${rtRet}</td><td>${rtS}</td><td>${rtTP}</td><td>${rtB}</td><td>${rt3N}</td><td>${rt3S}</td>
+        <td class="cv">${rtCaught}</td><td class="cv">${rtEmpty}</td><td class="cp">${rtPts}</td>
+        <td class="cv">${rtNonEmp>0?pct(rtS,rtNonEmp):'—'}</td>
+        <td class="cv">${pct(rtRet,rtN)}</td>
+        <td class="cv">${rtN>0?pct(rtEmpty,rtN):'—'}</td>
+        <td class="cv">${pct(rtB,rtN)}</td>
+        <td class="cv">${pct(rt3S,rt3N)}</td>
+        <td class="cp">${rtN>0?(rtPts/rtN).toFixed(2):'—'}</td>
+      </tr>
+    </tbody></table></div>
+    <div class="sec-lbl a">🛡️ アンティ（${lbl}）</div>
+    <div class="tbl-wrap"><table class="sum-tbl"><thead><tr>
+      <th class="in">POS</th><th class="in">選手名</th>
+      <th class="in">チャージ</th><th class="in">クリーン</th><th class="in">ラインアウト</th>
+      <th class="in">CHAIN</th><th class="in">TACKLE</th><th class="in">DIVE</th><th class="in">CHASE</th><th class="in">BACK CATCH</th><th class="in">COUNTER</th><th class="in">BLOCK</th>
+      <th class="ca">守備成功数</th><th class="ca">守備失敗数</th><th class="ca">守備成功率</th><th class="ca">守備失敗率</th>
+    </tr></thead><tbody>
+      ${aRows}
+      <tr class="tot">
+        <td></td><td>合計</td>
+        <td>${atCh}</td><td>${atCl}</td><td>${atLo}</td>
+        ${tds(atTv)}
+        <td class="cp">${atDS}</td>
+        <td class="cv" style="color:var(--red)">${atDF}</td>
+        <td class="cv">${pct(atDS,atCh)}</td>
+        <td class="cv" style="color:var(--red)">${atCh>0?pct(atDF,atCh):'—'}</td>
+      </tr>
+    </tbody></table></div>`;
+}
+
+// ── Save / Load ──
+function collectData(){
+  const raidRows=[],antiRows=[];
+  $('raidBody').querySelectorAll('tr:not(.sep)').forEach(tr=>raidRows.push(getRaid(tr)));
+  $('antiBody').querySelectorAll('tr:not(.sep)').forEach(tr=>antiRows.push(getAnti(tr)));
+  return{
+    matchDate:gv('matchDate'),eventName:gv('eventName'),teamName:gv('teamName'),
+    oppName:gv('oppName'),scoreOpp:gv('scoreOpp'),round:gv('round'),
+    stAll:gv('stAll'),emAll:gv('emAll'),loAll:gv('loAll'),
+    halfOn,rSplit,aSplit,stSnap,emSnap,loSnap,
+    raidRows,antiRows
+  };
+}
+
+function saveData(){
+  try{
+    localStorage.setItem('kbs_v6',JSON.stringify(collectData()));
+    showToast('✅ 保存しました');
+  }catch(e){ showToast('⚠️ 保存失敗'); }
+}
+
+function loadSaved(){
+  try{
+    const raw=localStorage.getItem('kbs_v6'); if(!raw) return;
+    const d=JSON.parse(raw);
+    const fields=['matchDate','eventName','teamName','oppName','scoreOpp','round','stAll','emAll','loAll'];
+    fields.forEach(id=>{ const el=$(id); if(el&&d[id]!==undefined) el.value=d[id]; });
+    (d.raidRows||[]).forEach(r=>addRaidRow(r));
+    (d.antiRows||[]).forEach(a=>addAntiRow(a));
+    if(d.halfOn){
+      rSplit=d.rSplit; aSplit=d.aSplit;
+      stSnap=d.stSnap||0; emSnap=d.emSnap||0; loSnap=d.loSnap||0;
+      halfOn=true;
+      $('halfBtn').classList.add('on'); $('halfBtn').textContent='🔓 前半確定を解除する';
+      $('halfStatus').innerHTML='<span class="h1">■ 前半確定済み</span> ─ 以降は <span class="h2">後半</span>';
+            $('sumWrap').style.display='block'; $('spNote').style.display='block';
+      applyBadges(); insertSeps();
+    }
+    recalcAll();
+  }catch(e){ console.error(e); }
+}
+
+
+
+
+
+function _dl(csv,fname){
+  const uri='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  const a=document.createElement('a');
+  a.href=uri; a.download=fname; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>document.body.removeChild(a),200);
+  showToast('📥 CSVをダウンロードしました');
+}
+function buildRaidCSV(rows, antiRows){
+  const hdr='POS,選手名,レイド本数,生還数,攻撃成功数,タッチポイント,ボーナス本数,3rdレイド数,3rd成功数,捕まった回数,エンプティレイド数,攻撃総得点,攻撃成功率,攻撃生存率,エンプティレイド率,ボーナス取得率,3rd成功率,攻撃期待値/回,メモ\n';
+  const body=rows.map(r=>{
+    const N=nn(r.raids),Ret=nn(r.ret),S=nn(r.succ),TP=nn(r.tp),B=nn(r.bonus),t3N=nn(r.thirdN),t3S=nn(r.thirdS);
+    const caught=N>0?Math.max(0,N-Ret):'';
+    const empty=Ret>0?Math.max(0,Ret-S):'';
+    const pts=TP+B;
+    const nonEmp=N-(typeof empty==='number'?empty:0);
+    const rn='"'+(r.note||'').replace(/"/g,'""')+'"';
+    return [r.pos||'',r.name||'',r.raids||0,r.ret||0,r.succ||0,r.tp||0,r.bonus||0,r.thirdN||0,r.thirdS||0,caught,empty,N>0?pts:'',nonEmp>0?pct(S,nonEmp):'',N>0?pct(Ret,N):'',typeof empty==='number'?pct(empty,N):'',N>0?pct(B,N):'',pct(t3S,t3N),N>0?(pts/N).toFixed(2):'',rn].join(',');
+  }).join('\n');
+  return hdr+body+'\n';
+}
+function buildAntiCSV(rows, raidRows){
+  const hdr='POS,選手名,チャージ,クリーン,ラインアウト,CHAIN,TACKLE,DIVE,CHASE,BACK CATCH,COUNTER,BLOCK,守備成功数,守備失敗数,守備成功率,守備失敗率,メモ\n';
+  const body=rows.map(a=>{
+    const Ch=nn(a.charge),Cl=nn(a.clean),Lo=nn(a.lineout);
+    const tv=[nn(a.chain),nn(a.tackle),nn(a.dive),nn(a.chase),nn(a.bcatch),nn(a.counter),nn(a.block)];
+    const DS=tv.reduce((x,y)=>x+y,0);
+    const DF=Ch>0?Math.max(0,Ch-DS-Cl-Lo):'';
+    const amemo='"'+(a.note||'').replace(/"/g,'""')+'"';
+    return [a.pos||'',a.name||'',a.charge||0,a.clean||0,a.lineout||0,a.chain||0,a.tackle||0,a.dive||0,a.chase||0,a.bcatch||0,a.counter||0,a.block||0,Ch>0?DS:'',DF,pct(DS,Ch),typeof DF==='number'?pct(DF,Ch):'',amemo].join(',');
+  }).join('\n');
+  return hdr+body+'\n';
+}
+
+function buildTotalSummaryCSV(d){
+  const raidRows=d.raidRows, antiRows=d.antiRows;
+  const st=nn(d.stAll),em=nn(d.emAll),lo=nn(d.loAll);
+  // Aggregate raid by player
+  const rMap={}, rOrder=[];
+  raidRows.forEach(r=>{
+    const key=(r.pos||'')+'|'+(r.name||'');
+    if(!rMap[key]){ rMap[key]={pos:r.pos,name:r.name,N:0,Ret:0,S:0,TP:0,B:0,t3N:0,t3S:0}; rOrder.push(key); }
+    const m=rMap[key];
+    m.N+=nn(r.raids);m.Ret+=nn(r.ret);m.S+=nn(r.succ);m.TP+=nn(r.tp);m.B+=nn(r.bonus);m.t3N+=nn(r.thirdN);m.t3S+=nn(r.thirdS);
+  });
+  // Aggregate anti by player
+  const aMap={}, aOrder=[];
+  antiRows.forEach(a=>{
+    const key=(a.pos||'')+'|'+(a.name||'');
+    if(!aMap[key]){ aMap[key]={pos:a.pos,name:a.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)}; aOrder.push(key); }
+    const m=aMap[key];
+    m.Ch+=nn(a.charge);m.Cl+=nn(a.clean);m.Lo+=nn(a.lineout);
+    TECHS.forEach((t,i)=>m.tv[i]+=nn(a[t]));
+  });
+  // Team totals
+  let rN=0,rRet=0,rS=0,rTP=0,rB=0,rt3N=0,rt3S=0,rPts=0;
+  rOrder.forEach(k=>{const r=rMap[k];rN+=r.N;rRet+=r.Ret;rS+=r.S;rTP+=r.TP;rB+=r.B;rt3N+=r.t3N;rt3S+=r.t3S;rPts+=r.TP+r.B;});
+  const rEmpty=rRet>0?Math.max(0,rRet-rS):'';
+  const rNonEmp=rN-(typeof rEmpty==='number'?rEmpty:0);
+  let aCh=0,aCl=0,aLo=0,aDS=0;
+  const aTv=TECHS.map(()=>0);
+  aOrder.forEach(k=>{const a=aMap[k];aCh+=a.Ch;aCl+=a.Cl;aLo+=a.Lo;a.tv.forEach((v,i)=>{aTv[i]+=v;aDS+=v;});});
+  const aDF=aCh>0?Math.max(0,aCh-aDS-aCl-aLo):'';
+  const score=rPts+st+em+(lo*2)+aDS;
+
+  let s='\n## 試合全体サマリー\n';
+  s+='スコア（全体）,'+score+'\n';
+  s+='スーパータックル,'+st+'\n相手ミス,'+em+'\nローナー,'+lo+'(x2='+(lo*2)+'点)\n';
+  s+='\n### チームレイド集計（全体）\n';
+  s+='総レイド数,総生還数,総攻撃成功数,総タッチP,総ボーナス,総得点,攻撃成功率,攻撃生存率,エンプティレイド数,エンプティレイド率,ボーナス取得率,3rd成功率,攻撃期待値/回\n';
+  s+=[rN,rRet,rS,rTP,rB,rPts,rNonEmp>0?pct(rS,rNonEmp):'',rN>0?pct(rRet,rN):'',rEmpty,typeof rEmpty==='number'?pct(rEmpty,rN):'',rN>0?pct(rB,rN):'',pct(rt3S,rt3N),rN>0?(rPts/rN).toFixed(2):''].join(',')+'\n';
+  s+='\n### 選手別レイド集計（全体）\n';
+  s+='POS,選手名,レイド数,生還数,成功数,タッチP,ボーナス,3rd数,3rd成功,捕まった,エンプティ,総得点,攻撃成功率,生存率,エンプティ率,ボーナス率,3rd成功率,期待値/回\n';
+  rOrder.forEach(k=>{
+    const r=rMap[k];
+    const ca=r.N>0?Math.max(0,r.N-r.Ret):'';
+    const em2=r.Ret>0?Math.max(0,r.Ret-r.S):'';
+    const pts=r.TP+r.B;
+    const ne=r.N-(typeof em2==='number'?em2:0);
+    s+=[r.pos||'',r.name||'',r.N,r.Ret,r.S,r.TP,r.B,r.t3N,r.t3S,ca,em2,r.N>0?pts:'',ne>0?pct(r.S,ne):'',r.N>0?pct(r.Ret,r.N):'',typeof em2==='number'?pct(em2,r.N):'',r.N>0?pct(r.B,r.N):'',pct(r.t3S,r.t3N),r.N>0?(pts/r.N).toFixed(2):''].join(',')+'\n';
+  });
+  s+='\n### チームアンティ集計（全体）\n';
+  s+='総チャージ,守備成功数,守備失敗数,守備成功率,守備失敗率,'+TECHS.join(',')+'\n';
+  s+=[aCh,aCh>0?aDS:'',aDF,pct(aDS,aCh),typeof aDF==='number'?pct(aDF,aCh):''].concat(aTv).join(',')+'\n';
+  s+='\n### 選手別アンティ集計（全体）\n';
+  s+='POS,選手名,チャージ,クリーン,ラインアウト,'+TECHS.join(',')+',守備成功数,守備失敗数,守備成功率,守備失敗率\n';
+  aOrder.forEach(k=>{
+    const a=aMap[k];
+    const DS2=a.tv.reduce((x,y)=>x+y,0);
+    const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'';
+    s+=[a.pos||'',a.name||'',a.Ch,a.Cl,a.Lo,...a.tv,a.Ch>0?DS2:'',DF2,pct(DS2,a.Ch),typeof DF2==='number'?pct(DF2,a.Ch):''].join(',')+'\n';
+  });
+  return s;
+}
+function buildSummaryCSV(half,d){
+  const rRows=half===1?d.raidRows.slice(0,d.rSplit):d.raidRows.slice(d.rSplit);
+  const aRows=half===1?d.antiRows.slice(0,d.aSplit):d.antiRows.slice(d.aSplit);
+  const st=half===1?d.stSnap:Math.max(0,nn(d.stAll)-d.stSnap);
+  const em=half===1?d.emSnap:Math.max(0,nn(d.emAll)-d.emSnap);
+  const lo=half===1?d.loSnap:Math.max(0,nn(d.loAll)-d.loSnap);
+  const lbl=half===1?'前半':'後半';
+  let rN=0,rRet=0,rS=0,rTP=0,rB=0,rt3N=0,rt3S=0,rPts=0;
+  rRows.forEach(r=>{
+    const N=nn(r.raids),Ret=nn(r.ret),S=nn(r.succ),TP=nn(r.tp),B=nn(r.bonus),t3N=nn(r.thirdN),t3S=nn(r.thirdS);
+    rN+=N;rRet+=Ret;rS+=S;rTP+=TP;rB+=B;rt3N+=t3N;rt3S+=t3S;rPts+=TP+B;
+  });
+  const rCaught=rN>0?Math.max(0,rN-rRet):'';
+  const rEmpty=rRet>0?Math.max(0,rRet-rS):'';
+  const rNonEmp=rN-(typeof rEmpty==='number'?rEmpty:0);
+  let aCh=0,aCl=0,aLo=0,aDS=0;
+  const aTv=TECHS.map(()=>0);
+  aRows.forEach(a=>{
+    const Ch=nn(a.charge),Cl=nn(a.clean),Lo=nn(a.lineout);
+    const tv=TECHS.map(t=>nn(a[t]));
+    aCh+=Ch;aCl+=Cl;aLo+=Lo;
+    tv.forEach((v,i)=>{aTv[i]+=v;aDS+=v;});
+  });
+  const aDF=aCh>0?Math.max(0,aCh-aDS-aCl-aLo):'';
+  const score=rPts+st+em+(lo*2)+aDS;
+  let s='\n## '+lbl+'サマリー\n';
+  s+='スコア（'+lbl+'）,'+score+'\n';
+  s+='スーパータックル,'+st+'\n';
+  s+='相手ミス,'+em+'\n';
+  s+='ローナー,'+lo+'(x2='+(lo*2)+'点)\n';
+  s+='\n### '+lbl+' チームレイド集計\n';
+  s+='総レイド数,総生還数,総攻撃成功数,総タッチP,総ボーナス,総得点,攻撃成功率,攻撃生存率,エンプティレイド数,エンプティレイド率,ボーナス取得率,3rd成功率,攻撃期待値/回\n';
+  s+=[rN,rRet,rS,rTP,rB,rPts,rNonEmp>0?pct(rS,rNonEmp):'',rN>0?pct(rRet,rN):'',rEmpty,typeof rEmpty==='number'?pct(rEmpty,rN):'',rN>0?pct(rB,rN):'',pct(rt3S,rt3N),rN>0?(rPts/rN).toFixed(2):''].join(',')+'\n';
+  // Aggregate raid by player
+  const _srMap={}, _srOrder=[];
+  rRows.forEach(r=>{
+    const key=(r.pos||'')+'|'+(r.name||'');
+    if(!_srMap[key]){_srMap[key]={pos:r.pos,name:r.name,N:0,Ret:0,S:0,TP:0,B:0,t3N:0,t3S:0};_srOrder.push(key);}
+    const m=_srMap[key];
+    m.N+=nn(r.raids);m.Ret+=nn(r.ret);m.S+=nn(r.succ);m.TP+=nn(r.tp);m.B+=nn(r.bonus);m.t3N+=nn(r.thirdN);m.t3S+=nn(r.thirdS);
+  });
+  s+='\n### '+lbl+' 選手別レイド\n';
+  s+='POS,選手名,レイド数,生還数,成功数,タッチP,ボーナス,3rd数,3rd成功,捕まった,エンプティ,総得点,攻撃成功率,生存率,エンプティ率,ボーナス率,3rd成功率,期待値/回\n';
+  _srOrder.forEach(key=>{
+    const r=_srMap[key];
+    const ca=r.N>0?Math.max(0,r.N-r.Ret):'';
+    const em2=r.Ret>0?Math.max(0,r.Ret-r.S):'';
+    const pts=r.TP+r.B;
+    const ne=r.N-(typeof em2==='number'?em2:0);
+    s+=[r.pos||'',r.name||'',r.N,r.Ret,r.S,r.TP,r.B,r.t3N,r.t3S,ca,em2,r.N>0?pts:'',ne>0?pct(r.S,ne):'',r.N>0?pct(r.Ret,r.N):'',typeof em2==='number'?pct(em2,r.N):'',r.N>0?pct(r.B,r.N):'',pct(r.t3S,r.t3N),r.N>0?(pts/r.N).toFixed(2):''].join(',')+'\n';
+  });
+  s+='\n### '+lbl+' チームアンティ集計\n';
+  s+='総チャージ,守備成功数,守備失敗数,守備成功率,守備失敗率,'+TECHS.join(',')+'\n';
+  s+=[aCh,aCh>0?aDS:'',aDF,pct(aDS,aCh),typeof aDF==='number'?pct(aDF,aCh):''].concat(aTv).join(',')+'\n';
+  // Aggregate anti by player
+  const _saMap={}, _saOrder=[];
+  aRows.forEach(a=>{
+    const key=(a.pos||'')+'|'+(a.name||'');
+    if(!_saMap[key]){_saMap[key]={pos:a.pos,name:a.name,Ch:0,Cl:0,Lo:0,tv:TECHS.map(()=>0)};_saOrder.push(key);}
+    const m=_saMap[key];
+    m.Ch+=nn(a.charge);m.Cl+=nn(a.clean);m.Lo+=nn(a.lineout);
+    TECHS.forEach((t,i)=>m.tv[i]+=nn(a[t]));
+  });
+  s+='\n### '+lbl+' 選手別アンティ\n';
+  s+='POS,選手名,チャージ,クリーン,ラインアウト,'+TECHS.join(',')+',守備成功数,守備失敗数,守備成功率,守備失敗率\n';
+  _saOrder.forEach(key=>{
+    const a=_saMap[key];
+    const DS2=a.tv.reduce((x,y)=>x+y,0);
+    const DF2=a.Ch>0?Math.max(0,a.Ch-DS2-a.Cl-a.Lo):'';
+    s+=[a.pos||'',a.name||'',a.Ch,a.Cl,a.Lo,...a.tv,a.Ch>0?DS2:'',DF2,pct(DS2,a.Ch),typeof DF2==='number'?pct(DF2,a.Ch):''].join(',')+'\n';
+  });
+  return s;
+}
+function exportAll(){
+  const d=collectData();
+  const st=nn(d.stAll),em=nn(d.emAll),lo=nn(d.loAll);
+  const score=gv('scoreUs');
+  let rNt=0,rSt=0,rNonEmpt=0;
+  $('raidBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
+    const rd=getRaid(tr);
+    const N=nn(rd.raids),Ret=nn(rd.ret),S=nn(rd.succ);
+    const emp=Ret>0?Math.max(0,Ret-S):0;
+    rNt+=N;rSt+=S;rNonEmpt+=N-emp;
+  });
+  let aChT=0,aDST=0;
+  $('antiBody').querySelectorAll('tr:not(.sep)').forEach(tr=>{
+    const ad=getAnti(tr);
+    aChT+=nn(ad.charge);
+    aDST+=TECHS.reduce((s,t)=>s+nn(ad[t]),0);
+  });
+  let csv=String.fromCharCode(65279)+'# カバディ スタッツ（全体）\n';
+  csv+='試合日,'+d.matchDate+'\n';
+  csv+='大会,'+d.eventName+'\n';
+  csv+='自チーム,'+d.teamName+'\n';
+  csv+='相手,'+d.oppName+'\n';
+  csv+='スコア（自）,'+score+'\n';
+  csv+='スコア（相手）,'+d.scoreOpp+'\n';
+  csv+='勝敗,'+gv('result')+'\n';
+  csv+='## チーム全体スタッツ\n';
+  csv+='スコア（自）,総攻撃回数,攻撃成功率,総守備成功数,守備成功率\n';
+  csv+=score+','+rNt+','+(rNonEmpt>0?pct(rSt,rNonEmpt):'')+','+aDST+','+(aChT>0?pct(aDST,aChT):'')+'\n\n';
+  csv+='## 特別得点\n';
+  csv+='スーパータックル,'+st+'\n';
+  csv+='相手ミス,'+em+'\n';
+  csv+='ローナー,'+lo+'(x2='+(lo*2)+'点)\n';
+  csv+=buildTotalSummaryCSV(d);
+  if(d.halfOn){
+    csv+=buildSummaryCSV(1,d);
+    csv+=buildSummaryCSV(2,d);
+  }
+  _dl(csv,'kabaddi_'+(d.matchDate||'date')+'_全体.csv');
+}
+function exportHalf(half){
+  const d=collectData();
+  const lbl=half===1?'前半':'後半';
+  let csv=String.fromCharCode(65279)+'# カバディ スタッツ（'+lbl+'）\n';
+  csv+='試合日,'+d.matchDate+'\n';
+  csv+='大会,'+d.eventName+'\n';
+  csv+='自チーム,'+d.teamName+'\n';
+  csv+='相手,'+d.oppName+'\n';
+  csv+=buildSummaryCSV(half,d);
+  _dl(csv,'kabaddi_'+(d.matchDate||'date')+'_'+lbl+'.csv');
+}
+
+function resetAll(){
+  if(!confirm('すべてのデータをリセットしますか？')) return;
+  $('raidBody').innerHTML=''; $('antiBody').innerHTML='';
+  ['matchDate','eventName','teamName','oppName','scoreOpp','round','stAll','emAll','loAll'].forEach(id=>{ const e=$(id);if(e)e.value=''; });
+  $('scoreUs').value=''; $('result').value='';
+  ['ovScore','ovAtks','ovDefSucc','ovAtkRate','ovDefRate'].forEach(id=>sc(id,'—'));
+  halfOn=false; rSplit=-1; aSplit=-1; stSnap=0; emSnap=0; loSnap=0;
+  $('halfBtn').classList.remove('on'); $('halfBtn').textContent='🔔 前半終了を確定する';
+  $('halfStatus').textContent='入力中（ハーフ未分割）';
+    $('sumWrap').style.display='none'; $('spNote').style.display='none';
+  $('totalSumWrap').style.display='none';
+}
+
+function showToast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+window.onload=()=>{
+  $('antiTbl').classList.add('tech-hidden');
+  loadSaved();
+  if(!$('raidBody').querySelector('tr')) for(let i=0;i<4;i++) addRaidRow();
+  if(!$('antiBody').querySelector('tr')) for(let i=0;i<4;i++) addAntiRow();
+};
+</script>
+</body>
+</html>
